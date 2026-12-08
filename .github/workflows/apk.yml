@@ -6,6 +6,7 @@ name: apk
 #   Without the secrets the tag build fails instead of publishing a debug-signed APK.
 on:
   workflow_dispatch:
+  pull_request:
   push:
     tags: ['v*']
 
@@ -27,6 +28,7 @@ jobs:
       - uses: android-actions/setup-android@v3
       - run: npm ci
       - name: Check the API address is set
+        if: startsWith(github.ref, 'refs/tags/v')
         run: test -n "$EXPO_PUBLIC_API_BASE" || (echo "Set the repository variable API_BASE" && exit 1)
       - name: Version from tag
         if: startsWith(github.ref, 'refs/tags/v')
