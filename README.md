@@ -1,49 +1,84 @@
-# expo-kit-minimal
+# ChartRunner Seeker
 
-An [Expo](https://expo.dev) app wired up to the Seeker's wallet with
-[`@solana-mobile/seeker-connect-react-native`](https://www.npmjs.com/package/@solana-mobile/seeker-connect-react-native).
+Run the real market. ChartRunner Seeker turns live CoinGecko candles into a running track on your Solana Seeker: tilt the
+phone to sprint or brake, flick it up to jump over steep red drops, and grab coins on strong green candles. A home-screen
+widget shows SOL and SKR with a mini chart and a **Run** button; running from the widget every day builds a streak.
+Holders of a **Seeker Genesis Token** unlock the Genesis runner.
 
-Seeker Connect is Android only, so connecting a wallet needs an Android device or emulator with a
-wallet app installed, and a development build: the native module cannot run in Expo Go.
+Practice only: the app never sends a transaction. The wallet signs one message to prove ownership for the Genesis skin.
 
-## Getting started
+Built for the Superteam × CoinGecko **Long Tail** hackathon, track _Seeker Mobile Apps with CoinGecko Data_.
+
+- APK: see [Releases](../../releases) (signed release build, `arm64-v8a`)
+- Demo video: `[link]`
+
+## What was built from 1 December 2026
+
+Everything in this repository is new. ChartRunner already existed as a web app (chartrunner.xyz) with a runner game on
+live candles; none of its code is used here. This app is a separate native Android project started on 8 Dec 2026 from
+`npx solana-mobile@latest create` (template `expo-kit-minimal`): its own game loop and renderer, its own API and the
+Seeker features (motion controls, widget, step counter, Genesis Token check).
+
+## How CoinGecko API is used
+
+All CoinGecko calls go through our small API (`api/`, deployed on Vercel), so no key ships in the APK.
+
+| Feature                    | Endpoint                                                                          | Where                               |
+| -------------------------- | --------------------------------------------------------------------------------- | ----------------------------------- |
+| Run track                  | `/coins/{id}/ohlc?vs_currency=usd&days=2` (30-minute candles)                     | `api/candles.ts`, `lib/game/sim.ts` |
+| Prices, 24 h change, chart | `/coins/markets?vs_currency=usd&ids=…&sparkline=true&price_change_percentage=24h` | `api/pulse.ts`, home screen, widget |
+| Result card                | the real move of the market over the candles you ran, from the same OHLC data     | `lib/game/sim.ts` (`result`)        |
+
+The candles are the level: closes form the ground, red candles that drop more than 2.2× the typical move become holes,
+green candles above 1.2× carry coins. A missing value shows as a dash, never as a filler number, and every screen shows
+when the data was read and that it comes from CoinGecko. The API answers only for the markets in `shared/markets.ts`.
+
+## How Solana Mobile is used
+
+- **Mobile Wallet Adapter / Seeker Connect** (`@solana-mobile/seeker-connect-react-native`, `components/seeker-wallet-provider.tsx`):
+  connect and sign a message (`lib/genesis.ts`).
+- **Seeker Genesis Token** (`@solana-mobile/skr-genesis-token`, `api/genesis.ts`): the server checks the Ed25519
+  signature over our exact message (`shared/genesisMessage.ts`, valid 10 minutes), reads the wallet's SGTs on mainnet by
+  group membership, and records the SGT **mint** as claimed (Solana Mobile's anti-sybil advice: an SGT can move between
+  wallets, so one mint unlocks the skin for one wallet).
+- **Phone-only features**: motion sensors for steering and jumping (`lib/game/useMotionInput.ts`), the step counter for
+  jog mode (`lib/steps/`), an Android home-screen widget (`widgets/`) and a local daily reminder (`lib/notify.ts`).
+
+## Run it
 
 ```bash
 npm install
-npm run android
+cp .env.example .env            # set EXPO_PUBLIC_API_BASE
+npm run android                 # dev build on a device or emulator (motion: tap to jump on an emulator)
+npm test                        # unit tests, no device needed
 ```
 
-## What is wired up
+API locally: `npx vercel dev` with the variables from `.env.example`. Without `COINGECKO_API_KEY` it uses the keyless
+public API (low rate limit).
 
-- `index.js` installs the crypto polyfill, then hands off to `expo-router`.
-- `constants/app-config.ts` holds the cluster the app talks to and the identity wallets show on
-  approval. Change the cluster there to point somewhere else.
-- `components/app-providers.tsx` sets up React Query and `SeekerWalletProvider`, the wrapper in
-  `components/seeker-wallet-provider.tsx` that keeps the Seeker Connect authorization in React state.
-- `app/index.tsx` is the home screen — empty, ready for your own code.
+## Release APK
 
-## Using the wallet
+`.github/workflows/apk.yml` builds `arm64-v8a`. A tag `v1.2.3` signs it with the release key from the repository
+secrets and attaches it to a GitHub release; the version code is derived from the tag.
 
-`useSeekerWallet()` works anywhere below `AppProviders`:
-
-```tsx
-import { useSeekerWallet } from '@/components/seeker-wallet-provider'
-
-const { account, chain, client, connect, disconnect, sendTransactions, signIn, signMessages } = useSeekerWallet()
-```
-
-`account` is `null` until a wallet is connected, and `client.rpc` is a
-[`@solana/kit`](https://www.npmjs.com/package/@solana/kit) RPC client pointed at the cluster from
-`app-config.ts`.
-
-Every call that touches the wallet — `connect`, `signIn`, `signMessages`, `sendTransactions` —
-launches the wallet app for the user to approve, and rejects if they decline.
-
-## Scripts
+Create the release key once, on your own machine, and keep it and both passwords in a password manager. Without it the
+app can never be updated in the dApp Store.
 
 ```bash
-npm run dev      # start the dev server
-npm run android  # build and run on a device or emulator
-npm run test     # run the test suite
-npm run ci       # type check, lint, format check, test, prebuild
+mkdir -p ~/.chartrunner-keypairs
+keytool -genkeypair -v -keystore ~/.chartrunner-keypairs/chartrunner-seeker-native.jks \
+  -alias chartrunner-seeker-native -keyalg RSA -keysize 4096 -validity 10000
+gh secret set SEEKER_KEYSTORE_B64 -R ChartRunner/chartrunner-seeker < <(base64 -i ~/.chartrunner-keypairs/chartrunner-seeker-native.jks)
+gh secret set SEEKER_KEYSTORE_PASSWORD -R ChartRunner/chartrunner-seeker
+gh secret set SEEKER_KEY_ALIAS -R ChartRunner/chartrunner-seeker --body chartrunner-seeker-native
+gh secret set SEEKER_KEY_PASSWORD -R ChartRunner/chartrunner-seeker
+gh variable set API_BASE -R ChartRunner/chartrunner-seeker --body https://<api-host>
 ```
+
+## Screenshots
+
+`[2–4 screenshots from the release APK]`
+
+## Not included
+
+No swaps, no transfers, no token rewards. Scores, coins and streaks are local to the phone.

@@ -45,3 +45,12 @@ app-example
 # generated native folders
 /ios
 /android
+
+# native project from expo prebuild
+/android
+/ios
+# vercel build output
+/public
+.vercel
+*.jks
+*.keystore

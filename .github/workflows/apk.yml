@@ -1,0 +1,67 @@
+name: apk
+
+# Builds the Android APK (arm64-v8a).
+# - Every run uploads the APK as a workflow artifact.
+# - A tag v* signs it with the release key from the repository secrets and attaches it to a GitHub release.
+#   Without the secrets the tag build fails instead of publishing a debug-signed APK.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      EXPO_PUBLIC_API_BASE: ${{ vars.API_BASE }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+      - name: Check the API address is set
+        run: test -n "$EXPO_PUBLIC_API_BASE" || (echo "Set the repository variable API_BASE" && exit 1)
+      - name: Version from tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          CODE=$(echo "$V" | awk -F. '{ printf "%d", $1*10000 + $2*100 + $3 }')
+          node -e "const f='app.json';const j=require('./'+f);j.expo.version='$V';j.expo.android.versionCode=$CODE;require('fs').writeFileSync(f,JSON.stringify(j,null,2)+'\n')"
+      - run: npx expo prebuild -p android --clean
+      - run: cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon
+      - name: Sign with the release key
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          KS_B64: ${{ secrets.SEEKER_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.SEEKER_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SEEKER_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.SEEKER_KEY_PASSWORD }}
+        run: |
+          test -n "$KS_B64" || (echo "Release key secrets missing" && exit 1)
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          IN=android/app/build/outputs/apk/release/app-release.apk
+          "$BT/zipalign" -f -p 4 "$IN" "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-pass env:KS_PASS --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASS \
+            --out chartrunner-seeker.apk "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" verify --print-certs chartrunner-seeker.apk | grep -E "Signer #1 certificate (DN|SHA-256)"
+          rm "$RUNNER_TEMP/release.jks"
+      - name: Unsigned-release copy for test installs
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        run: cp android/app/build/outputs/apk/release/app-release.apk chartrunner-seeker-test.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: chartrunner-seeker*.apk
+      - name: GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: chartrunner-seeker.apk
