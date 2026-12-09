@@ -25,7 +25,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
+      # ubuntu-latest ships the Android SDK (ANDROID_HOME); android-actions/setup-android failed there on 08.12.
+      - run: echo "ANDROID_HOME=$ANDROID_HOME" && ls "$ANDROID_HOME/build-tools"
       - run: npm ci
       - name: Check the API address is set
         if: startsWith(github.ref, 'refs/tags/v')
