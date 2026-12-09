@@ -21,6 +21,12 @@ jobs:
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost
           df -h / && free -m
+      # Private-repo runners have 7.9 GB RAM; run 48266597851 reached 7.3 GB during the native builds and lost the runner.
+      - name: Add 10 GB swap
+        run: |
+          sudo swapoff -a || true
+          sudo fallocate -l 10G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 && sudo swapon /swapfile2
+          free -m
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -46,8 +52,8 @@ jobs:
       # The native builds (Skia, Reanimated, Hermes) ran the 16 GB runner out of memory with default parallelism
       # (run 48262071968 ended with "runner has received a shutdown signal" during CMake): cap workers and heap.
       - run: |
-          (while true; do echo "[res] $(date +%T) $(free -m | awk '/Mem/ {print "mem used " $3 "/" $2 " MB"}') $(df -h / | awk 'NR==2 {print "disk " $3 "/" $2}')"; sleep 30; done) &
-          cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon --max-workers=2 -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
+          (while true; do echo "[res] $(date +%T) $(free -m | awk '/Mem/ {m=$3"/"$2} /Swap/ {w=$3"/"$2} END {print "mem " m " MB, swap " w " MB"}') $(df -h / | awk 'NR==2 {print "disk " $3 "/" $2}')"; sleep 30; done) &
+          cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon --max-workers=2 -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g" -Pkotlin.compiler.execution.strategy=in-process
         env:
           CMAKE_BUILD_PARALLEL_LEVEL: 2
       - name: Sign with the release key
