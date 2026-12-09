@@ -3,6 +3,7 @@ import { router, useFocusEffect } from 'expo-router'
 import { useCallback, useState } from 'react'
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { Attribution } from '../components/Attribution'
 import { Btn } from '../components/Btn'
 import { useSeekerWallet } from '../components/seeker-wallet-provider'
 import { Sparkline } from '../components/Sparkline'
@@ -127,9 +128,7 @@ export default function Home() {
               </Pressable>
             )
           })}
-          <Text style={st.small}>
-            Market data provided by CoinGecko{pulse.data ? ` · as of ${fmtAsOf(pulse.data.readAt)}` : ''}
-          </Text>
+          <Attribution style={st.small} suffix={pulse.data ? ` · as of ${fmtAsOf(pulse.data.readAt)}` : ''} />
         </View>
 
         <View style={st.card}>

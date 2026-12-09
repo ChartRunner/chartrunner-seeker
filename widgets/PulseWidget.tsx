@@ -65,7 +65,7 @@ export function PulseWidget({ items, readAt, streakDays, error }: PulseWidgetPro
       )}
       <FlexWidget style={{ flexDirection: 'row', width: 'match_parent', alignItems: 'center', marginTop: 4 }}>
         <TextWidget
-          text={readAt ? `CoinGecko · ${fmtAsOf(readAt)}` : 'Data: CoinGecko'}
+          text={readAt ? `Source: CoinGecko · ${fmtAsOf(readAt)}` : 'Source: CoinGecko'}
           style={{ fontSize: 10, color: C.dim }}
         />
         <FlexWidget style={{ flex: 1 }} />

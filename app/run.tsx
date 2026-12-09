@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Pressable, Share, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { Attribution } from '../components/Attribution'
 import { Btn } from '../components/Btn'
 import { GameCanvas } from '../components/GameCanvas'
 import { C, MONO } from '../constants/theme'
@@ -105,7 +106,7 @@ export default function RunScreen() {
       message:
         `I ran ${done.candlesRun} real ${market.symbol} candles on ChartRunner Seeker: ${done.score} points, ` +
         `${done.coins} coins. ${market.symbol} moved ${fmtPct(done.marketMovePct)} over that stretch ` +
-        `(data: CoinGecko). Practice mode, no money involved.`,
+        `(data provided by CoinGecko). Practice mode, no money involved.`,
     })
   }
 
@@ -136,7 +137,7 @@ export default function RunScreen() {
               {candles.data.candles.length} real {candles.data.intervalMin} min candles. Tilt right to sprint, left to
               brake, flick up or tap to jump.{bonus > 1 ? ` Streak bonus ×${bonus.toFixed(1)}.` : ''}
             </Text>
-            <Text style={st.small}>Market data provided by CoinGecko · as of {fmtAsOf(candles.data.readAt)}</Text>
+            <Attribution style={st.small} suffix={` · as of ${fmtAsOf(candles.data.readAt)}`} />
             <View style={st.row}>
               <Btn label="Start run" onPress={start} />
             </View>
@@ -173,7 +174,7 @@ export default function RunScreen() {
           {bonus > 1 ? `  ·  Streak bonus ×${bonus.toFixed(1)}` : ''}
         </Text>
         <Text style={st.hudSmall} pointerEvents="none">
-          CoinGecko {candles.data.intervalMin} min candles · as of {fmtAsOf(candles.data.readAt)}
+          Data provided by CoinGecko · {candles.data.intervalMin} min candles · as of {fmtAsOf(candles.data.readAt)}
         </Text>
       </SafeAreaView>
       {done && (
@@ -188,7 +189,7 @@ export default function RunScreen() {
             <Text style={st.line}>
               {market.symbol} moved {fmtPct(done.marketMovePct)} over the candles you ran.
             </Text>
-            <Text style={st.small}>Market data provided by CoinGecko. Practice only, no money involved.</Text>
+            <Attribution style={st.small} suffix=". Practice only, no money involved." />
             <View style={st.row}>
               <Btn label="Run again" onPress={start} />
               <Btn label="Share" onPress={share} ghost />
