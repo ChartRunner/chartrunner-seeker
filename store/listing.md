@@ -4,18 +4,18 @@ Stand 09.12.2026. Englische Texte gehen so in das Publisher-Portal; Platzhalter 
 
 ## Felder
 
-| Feld                    | Wert                                               | Grenze            |
-| ----------------------- | -------------------------------------------------- | ----------------- |
-| App-Name                | ChartRunner Seeker                                 | ≤ 25 Zeichen (18) |
-| Package                 | xyz.chartrunner.seeker                             | wie `app.json`    |
-| Kategorie               | Games                                              |                   |
-| Kurzbeschreibung        | Run live crypto candles. Tilt, jump, keep streaks. | ≤ 50 (50)         |
-| Website                 | https://chartrunner.xyz                            |                   |
-| Datenschutz-URL         | PRIVACY_URL (öffentliches HTTPS, siehe unten)      | Pflicht           |
-| Nutzungsbedingungen-URL | TERMS_URL                                          | Pflicht           |
-| Support-/Kontakt-E-Mail | info@chartrunner.xyz (JR, 09.12.)                  | Pflicht           |
-| Copyright               | © 2026 ChartRunner                                 |                   |
-| Sprache                 | English                                            |                   |
+| Feld                    | Wert                                                            | Grenze            |
+| ----------------------- | --------------------------------------------------------------- | ----------------- |
+| App-Name                | ChartRunner Seeker                                              | ≤ 25 Zeichen (18) |
+| Package                 | xyz.chartrunner.seeker                                          | wie `app.json`    |
+| Kategorie               | Games                                                           |                   |
+| Kurzbeschreibung        | Run live crypto candles. Tilt, jump, keep streaks.              | ≤ 50 (50)         |
+| Website                 | https://chartrunner.xyz                                         |                   |
+| Datenschutz-URL         | https://chartrunner.xyz/seeker/privacy (nach Merge landing #28) | Pflicht           |
+| Nutzungsbedingungen-URL | https://chartrunner.xyz/seeker/terms                            | Pflicht           |
+| Support-/Kontakt-E-Mail | info@chartrunner.xyz (JR, 09.12.)                               | Pflicht           |
+| Copyright               | © 2026 ChartRunner                                              |                   |
+| Sprache                 | English                                                         |                   |
 
 ## Lange Beschreibung
 
