@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url'
 import type { getSeekerGenesisTokens as GetSgts } from '@solana-mobile/skr-genesis-token'
 import { address, createSolanaRpc, getPublicKeyFromAddress, signatureBytes, verifySignature } from '@solana/kit'
 import { genesisMessageFresh, parseGenesisMessage } from '../shared/genesisMessage'
@@ -8,9 +9,13 @@ import { json, serverEnv } from '../server/http'
 // @solana-mobile/skr-genesis-token is ESM only, and Vercel compiles api/ to CommonJS, where a static import
 // becomes require() and the function dies with ERR_REQUIRE_ESM (measured 09.12.). TypeScript would also turn
 // a plain import() into require() under CommonJS, so the import goes through Function to stay a real import().
+// A bare specifier inside that Function did not resolve on Vercel (GET probe 09.12. 12:56 UTC:
+// ERR_MODULE_NOT_FOUND), so the path comes from require.resolve (the package exports a plain `default`
+// entry, which CommonJS resolution accepts) and is imported as a file URL. vercel.json ships the files.
 const importEsm = new Function('s', 'return import(s)') as (s: string) => Promise<unknown>
 async function loadGetSgts(): Promise<typeof GetSgts> {
-  const m = (await importEsm('@solana-mobile/skr-genesis-token')) as { getSeekerGenesisTokens: typeof GetSgts }
+  const file = pathToFileURL(require.resolve('@solana-mobile/skr-genesis-token')).href
+  const m = (await importEsm(file)) as { getSeekerGenesisTokens: typeof GetSgts }
   return m.getSeekerGenesisTokens
 }
 

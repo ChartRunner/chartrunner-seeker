@@ -6,7 +6,7 @@
   "outputDirectory": "public",
   "functions": {
     "api/genesis.ts": {
-      "includeFiles": "node_modules/{@solana-mobile/skr-genesis-token,@solana}/**"
+      "includeFiles": "node_modules/@solana*/**"
     }
   }
 }
