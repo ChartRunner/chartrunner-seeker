@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { router, useFocusEffect } from 'expo-router'
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Attribution } from '../components/Attribution'
@@ -47,9 +47,13 @@ export default function Home() {
     }, []),
   )
 
+  // Warm the Genesis function on app start so the first check after a deploy stays inside the time limit.
+  useEffect(() => api.warmGenesis(), [])
+
   const checkGenesis = async () => {
     setBusy(true)
     setGenesisMsg(null)
+    api.warmGenesis() // runs while the wallet connects and signs
     try {
       const account = wallet.account ?? (await wallet.connect())
       const r = await claimGenesis(account.address, (m) => wallet.signMessages(m, account.address))
