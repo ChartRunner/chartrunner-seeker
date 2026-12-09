@@ -23,11 +23,11 @@ Seeker features (motion controls, widget, step counter, Genesis Token check).
 
 All CoinGecko calls go through our small API (`api/`, deployed on Vercel), so no key ships in the APK.
 
-| Feature                    | Endpoint                                                                          | Where                               |
-| -------------------------- | --------------------------------------------------------------------------------- | ----------------------------------- |
-| Run track                  | `/coins/{id}/ohlc?vs_currency=usd&days=2` (30-minute candles)                     | `api/candles.ts`, `lib/game/sim.ts` |
-| Prices, 24 h change, chart | `/coins/markets?vs_currency=usd&ids=…&sparkline=true&price_change_percentage=24h` | `api/pulse.ts`, home screen, widget |
-| Result card                | the real move of the market over the candles you ran, from the same OHLC data     | `lib/game/sim.ts` (`result`)        |
+| Feature                    | Endpoint                                                                                      | Where                               |
+| -------------------------- | --------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Run track                  | `/coins/{id}/ohlc?vs_currency=usd&days=2` (30-minute candles) days=1` (30-minute candles, 48) | `api/candles.ts`, `lib/game/sim.ts` |
+| Prices, 24 h change, chart | `/coins/markets?vs_currency=usd&ids=…&sparkline=true&price_change_percentage=24h`             | `api/pulse.ts`, home screen, widget |
+| Result card                | the real move of the market over the candles you ran, from the same OHLC data                 | `lib/game/sim.ts` (`result`)        |
 
 The candles are the level: closes form the ground, red candles that drop more than 2.2× the typical move become holes,
 green candles above 1.2× carry coins. A missing value shows as a dash, never as a filler number, and every screen shows
