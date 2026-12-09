@@ -1,9 +1,18 @@
-import { getSeekerGenesisTokens } from '@solana-mobile/skr-genesis-token'
+import type { getSeekerGenesisTokens as GetSgts } from '@solana-mobile/skr-genesis-token'
 import { address, createSolanaRpc, getPublicKeyFromAddress, signatureBytes, verifySignature } from '@solana/kit'
 import { genesisMessageFresh, parseGenesisMessage } from '../shared/genesisMessage'
 import type { GenesisClaimRequest, GenesisClaimResponse } from '../shared/types'
 import { claimStoreFromEnv } from '../server/claims'
 import { json, serverEnv } from '../server/http'
+
+// @solana-mobile/skr-genesis-token is ESM only, and Vercel compiles api/ to CommonJS, where a static import
+// becomes require() and the function dies with ERR_REQUIRE_ESM (measured 09.12.). TypeScript would also turn
+// a plain import() into require() under CommonJS, so the import goes through Function to stay a real import().
+const importEsm = new Function('s', 'return import(s)') as (s: string) => Promise<unknown>
+async function loadGetSgts(): Promise<typeof GetSgts> {
+  const m = (await importEsm('@solana-mobile/skr-genesis-token')) as { getSeekerGenesisTokens: typeof GetSgts }
+  return m.getSeekerGenesisTokens
+}
 
 const fromB64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
 
@@ -46,6 +55,7 @@ export async function POST(request: Request): Promise<Response> {
   if (!rpcUrl) return json({ error: 'not_configured', message: 'SOLANA_RPC_URL is not set' }, 500)
   let mints: string[]
   try {
+    const getSeekerGenesisTokens = await loadGetSgts()
     mints = (await getSeekerGenesisTokens(createSolanaRpc(rpcUrl), wallet)).map((t) => t.mint)
   } catch (e) {
     // The RPC URL carries a key; the runtime's error text can quote it. Name only, never the message.
