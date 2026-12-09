@@ -96,6 +96,9 @@ export default function RunScreen() {
     return () => cancelAnimationFrame(raf)
   }, [playing, input, pedo.boost, bonus, market.id])
 
+  // Opened from the widget there is no screen to go back to; then go home.
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace('/'))
+
   const share = async () => {
     if (!done || !candles.data) return
     await Share.share({
@@ -110,17 +113,43 @@ export default function RunScreen() {
     return (
       <Shell>
         <Text style={st.err}>Market data unavailable: {(candles.error as Error).message}</Text>
-        <Btn label="Back" onPress={() => router.back()} />
+        <Btn label="Back" onPress={goBack} />
       </Shell>
     )
-  if (!candles.data || !run)
+  if (!candles.data)
     return (
       <Shell>
-        <Text style={st.dim}>
-          {candles.data ? 'Not enough candles for a run right now.' : `Loading ${market.symbol} candles…`}
-        </Text>
+        <Text style={st.dim}>Loading {market.symbol} candles…</Text>
+        <Btn label="Back" onPress={goBack} ghost />
       </Shell>
     )
+  if (!run) {
+    // Start screen: the run begins only on a tap, so the player is ready to tilt (09.12.: before this the
+    // screen waited for a run that nothing started).
+    const enough = candles.data.candles.length >= 8
+    return (
+      <Shell>
+        <Text style={st.hudBig}>{market.symbol}</Text>
+        {enough ? (
+          <>
+            <Text style={[st.dim, { textAlign: 'center' }]}>
+              {candles.data.candles.length} real {candles.data.intervalMin} min candles. Tilt right to sprint, left to
+              brake, flick up or tap to jump.{bonus > 1 ? ` Streak bonus ×${bonus.toFixed(1)}.` : ''}
+            </Text>
+            <Text style={st.small}>Market data provided by CoinGecko · as of {fmtAsOf(candles.data.readAt)}</Text>
+            <View style={st.row}>
+              <Btn label="Start run" onPress={start} />
+            </View>
+          </>
+        ) : (
+          <Text style={st.dim}>Not enough candles for a run right now.</Text>
+        )}
+        <View style={st.row}>
+          <Btn label="Back" onPress={goBack} ghost />
+        </View>
+      </Shell>
+    )
+  }
 
   return (
     <View style={{ flex: 1, backgroundColor: C.ground }}>
@@ -128,6 +157,9 @@ export default function RunScreen() {
         <GameCanvas s={run} width={width} height={height} skin={skin} />
       </Pressable>
       <SafeAreaView style={st.hud} pointerEvents="box-none">
+        <Pressable onPress={goBack} style={st.close} hitSlop={12} accessibilityLabel="Leave run">
+          <Text style={st.closeText}>✕</Text>
+        </Pressable>
         <View style={st.hudRow} pointerEvents="none">
           <Text style={st.hudBig}>{market.symbol}</Text>
           <Text style={st.hud}>{'♥'.repeat(run.lives) + '♡'.repeat(Math.max(0, LIVES - run.lives))}</Text>
@@ -186,6 +218,8 @@ const st = StyleSheet.create({
     fontFamily: MONO,
     fontSize: 16,
   },
+  close: { position: 'absolute', top: 12, right: 16, zIndex: 2, padding: 4 },
+  closeText: { color: C.type, fontSize: 22 },
   hudRow: { flexDirection: 'row', gap: 16, alignItems: 'baseline' },
   hudBig: { color: C.signal, fontFamily: MONO, fontSize: 22, fontWeight: 'bold' },
   hudSmall: { color: C.muted, fontFamily: MONO, fontSize: 11 },
