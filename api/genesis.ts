@@ -14,6 +14,36 @@ async function loadGetSgts(): Promise<typeof GetSgts> {
   return m.getSeekerGenesisTokens
 }
 
+/**
+ * Error kind for the log: name and Node error code only, never the message, because the RPC URL carries a key and
+ * fetch/RPC errors can quote it. `code` is a short constant such as ERR_MODULE_NOT_FOUND or a SolanaError number.
+ */
+export function errorKind(e: unknown): string {
+  if (!(e instanceof Error)) return typeof e
+  const code = (e as { code?: unknown }).code
+  const safe =
+    typeof code === 'string' || typeof code === 'number'
+      ? String(code)
+          .replace(/[^A-Za-z0-9_-]/g, '')
+          .slice(0, 40)
+      : ''
+  return safe ? `${e.name}/${safe}` : e.name
+}
+
+/**
+ * GET /api/genesis: 405, plus whether the ESM package loads in this deployment (no RPC call, no secret).
+ * Measures the import path on its own, so a failed POST can be told apart from an RPC failure.
+ */
+export async function GET(): Promise<Response> {
+  let lib = 'loaded'
+  try {
+    await loadGetSgts()
+  } catch (e) {
+    lib = `failed: ${errorKind(e)}`
+  }
+  return json({ error: 'method', message: 'Use POST', lib }, 405)
+}
+
 const fromB64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
 
 /**
@@ -53,13 +83,18 @@ export async function POST(request: Request): Promise<Response> {
   const env = serverEnv()
   const rpcUrl = env.SOLANA_RPC_URL
   if (!rpcUrl) return json({ error: 'not_configured', message: 'SOLANA_RPC_URL is not set' }, 500)
+  let getSeekerGenesisTokens: typeof GetSgts
+  try {
+    getSeekerGenesisTokens = await loadGetSgts()
+  } catch (e) {
+    console.error('genesis lib load failed:', errorKind(e))
+    return json({ error: 'lib', message: 'Genesis check not available' }, 500)
+  }
   let mints: string[]
   try {
-    const getSeekerGenesisTokens = await loadGetSgts()
     mints = (await getSeekerGenesisTokens(createSolanaRpc(rpcUrl), wallet)).map((t) => t.mint)
   } catch (e) {
-    // The RPC URL carries a key; the runtime's error text can quote it. Name only, never the message.
-    console.error('genesis rpc failed:', (e as Error).name)
+    console.error('genesis rpc failed:', errorKind(e))
     return json({ error: 'rpc', message: 'Could not read Solana' }, 502)
   }
   if (mints.length === 0) {
@@ -78,7 +113,7 @@ export async function POST(request: Request): Promise<Response> {
     }
     return json({ eligible: true, mint: mints[0], claim: 'other_wallet' } satisfies GenesisClaimResponse)
   } catch (e) {
-    console.error('genesis claim store failed:', (e as Error).name)
+    console.error('genesis claim store failed:', errorKind(e))
     return json({ error: 'store', message: 'Claim store failed' }, 502)
   }
 }

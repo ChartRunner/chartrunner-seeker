@@ -52,7 +52,7 @@ export default function Home() {
     setGenesisMsg(null)
     try {
       const account = wallet.account ?? (await wallet.connect())
-      const r = await claimGenesis(account.address, wallet.signMessages)
+      const r = await claimGenesis(account.address, (m) => wallet.signMessages(m, account.address))
       if (!r.eligible) setGenesisMsg('No Seeker Genesis Token in this wallet.')
       else if (r.claim === 'other_wallet')
         setGenesisMsg('This Genesis Token already unlocked the skin for another wallet.')

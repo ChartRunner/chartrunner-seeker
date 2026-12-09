@@ -35,7 +35,8 @@ export interface SeekerWalletContextValue {
   identity: DappIdentity
   sendTransactions: (instructions: Instruction[]) => Promise<string>
   signIn: (payload?: SeekerSignInPayload) => Promise<SeekerSignInResult>
-  signMessages: (message: Uint8Array) => Promise<Uint8Array>
+  /** `address` skips the context account, which is still empty in the render right after connect(). */
+  signMessages: (message: Uint8Array, address?: Address) => Promise<Uint8Array>
 }
 
 const SeekerWalletContext = createContext<SeekerWalletContextValue>({} as SeekerWalletContextValue)
@@ -114,8 +115,8 @@ export function SeekerWalletProvider({
         await setAuthorization(await client.restore())
         return result
       },
-      async signMessages(message) {
-        const { address } = connected()
+      async signMessages(message, signer) {
+        const address = signer ?? connected().address
         const [signed] = await (await seeker()).signMessages([address], [message])
         return signed
       },
