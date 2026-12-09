@@ -29,8 +29,8 @@ All CoinGecko calls go through our small API (`api/`, deployed on Vercel), so no
 | Prices, 24 h change, chart | `/coins/markets?vs_currency=usd&ids=…&sparkline=true&price_change_percentage=24h` | `api/pulse.ts`, home screen, widget |
 | Result card                | the real move of the market over the candles you ran, from the same OHLC data     | `lib/game/sim.ts` (`result`)        |
 
-The candles are the level: closes form the ground, red candles that drop more than 2.2× the typical move become holes,
-green candles above 1.2× carry coins. A missing value shows as a dash, never as a filler number, and every screen shows
+The candles are the level: closes form the ground, red candles that drop at least 2.2× the median candle move become holes
+(never two in a row), green candles of at least 1.2× carry coins; the first three and last two candles stay solid. A missing value shows as a dash, never as a filler number, and every screen shows
 when the data was read and that it comes from CoinGecko. The API answers only for the markets in `shared/markets.ts`.
 
 ## How Solana Mobile is used
@@ -39,8 +39,10 @@ when the data was read and that it comes from CoinGecko. The API answers only fo
   connect and sign a message (`lib/genesis.ts`).
 - **Seeker Genesis Token** (`@solana-mobile/skr-genesis-token`, `api/genesis.ts`): the server checks the Ed25519
   signature over our exact message (`shared/genesisMessage.ts`, valid 10 minutes), reads the wallet's SGTs on mainnet by
-  group membership, and records the SGT **mint** as claimed (Solana Mobile's anti-sybil advice: an SGT can move between
-  wallets, so one mint unlocks the skin for one wallet).
+  group membership, and, when a claim store (Vercel KV) is configured, records the SGT **mint** as claimed (Solana Mobile's anti-sybil
+  advice: an SGT can move between wallets, so one mint unlocks the skin for one wallet). The hosted demo API runs
+  without a claim store; it then answers `not_recorded`, and the app unlocks the skin on that phone and says the server claim list is not set
+  up.
 - **Phone-only features**: motion sensors for steering and jumping (`lib/game/useMotionInput.ts`), the step counter for
   jog mode (`lib/steps/`), an Android home-screen widget (`widgets/`) and a local daily reminder (`lib/notify.ts`).
 
