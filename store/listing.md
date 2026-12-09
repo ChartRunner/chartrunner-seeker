@@ -4,18 +4,18 @@ Stand 09.12.2026. Englische Texte gehen so in das Publisher-Portal; Platzhalter 
 
 ## Felder
 
-| Feld | Wert | Grenze |
-| --- | --- | --- |
-| App-Name | ChartRunner Seeker | ≤ 25 Zeichen (18) |
-| Package | xyz.chartrunner.seeker | wie `app.json` |
-| Kategorie | Games | |
-| Kurzbeschreibung | Run live crypto candles. Tilt, jump, keep streaks. | ≤ 50 (50) |
-| Website | https://chartrunner.xyz | |
-| Datenschutz-URL | PRIVACY_URL (öffentliches HTTPS, siehe unten) | Pflicht |
-| Nutzungsbedingungen-URL | TERMS_URL | Pflicht |
-| Support-/Kontakt-E-Mail | CONTACT_EMAIL | Pflicht |
-| Copyright | © 2026 ChartRunner | |
-| Sprache | English | |
+| Feld                    | Wert                                               | Grenze            |
+| ----------------------- | -------------------------------------------------- | ----------------- |
+| App-Name                | ChartRunner Seeker                                 | ≤ 25 Zeichen (18) |
+| Package                 | xyz.chartrunner.seeker                             | wie `app.json`    |
+| Kategorie               | Games                                              |                   |
+| Kurzbeschreibung        | Run live crypto candles. Tilt, jump, keep streaks. | ≤ 50 (50)         |
+| Website                 | https://chartrunner.xyz                            |                   |
+| Datenschutz-URL         | PRIVACY_URL (öffentliches HTTPS, siehe unten)      | Pflicht           |
+| Nutzungsbedingungen-URL | TERMS_URL                                          | Pflicht           |
+| Support-/Kontakt-E-Mail | CONTACT_EMAIL                                      | Pflicht           |
+| Copyright               | © 2026 ChartRunner                                 |                   |
+| Sprache                 | English                                            |                   |
 
 ## Lange Beschreibung
 
@@ -24,9 +24,9 @@ Stand 09.12.2026. Englische Texte gehen so in das Publisher-Portal; Platzhalter 
 > hours of 30-minute candles, and the result card shows how the market really moved over the stretch you ran.
 >
 > • Live data: prices, 24 h change and candles for SOL, SKR and more, always with the time they were read. Missing data
->   shows as a dash, never as a made-up number.
+> shows as a dash, never as a made-up number.
 > • Built for Seeker: motion steering, a jog mode that uses the step counter, a home-screen widget with a Run button and
->   a daily streak.
+> a daily streak.
 > • Seeker Genesis Token: connect with Seeker Connect, sign one message, and holders unlock the Genesis runner.
 >
 > Practice only: the app never sends a transaction and never asks for funds. Data provided by CoinGecko.
@@ -46,7 +46,7 @@ Stand 09.12.2026. Englische Texte gehen so in das Publisher-Portal; Platzhalter 
   3. Ergebnis: Karte mit der echten Marktbewegung
   4. Genesis: Genesis-Runner nach SGT-Prüfung (oder der Verbinden-Schritt, falls kein SGT vorhanden)
   5. Widget auf dem Homescreen
-  Zahlen auf den Bildern müssen echte, gerade gelesene Werte sein.
+     Zahlen auf den Bildern müssen echte, gerade gelesene Werte sein.
 
 ## Datenschutz- und AGB-URL
 
