@@ -21,8 +21,6 @@ jobs:
         run: |
           sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost
           df -h / && free -m
-      - name: Log memory and disk every 30 s
-        run: (while true; do echo "[res] $(date +%T) $(free -m | awk '/Mem/ {print "mem used " $3 "/" $2 " MB"}') $(df -h / | awk 'NR==2 {print "disk " $3 "/" $2}')"; sleep 30; done) &
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -47,7 +45,9 @@ jobs:
       - run: npx expo prebuild -p android --clean
       # The native builds (Skia, Reanimated, Hermes) ran the 16 GB runner out of memory with default parallelism
       # (run 48262071968 ended with "runner has received a shutdown signal" during CMake): cap workers and heap.
-      - run: cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon --max-workers=2 -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
+      - run: |
+          (while true; do echo "[res] $(date +%T) $(free -m | awk '/Mem/ {print "mem used " $3 "/" $2 " MB"}') $(df -h / | awk 'NR==2 {print "disk " $3 "/" $2}')"; sleep 30; done) &
+          cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon --max-workers=2 -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
         env:
           CMAKE_BUILD_PARALLEL_LEVEL: 2
       - name: Sign with the release key
