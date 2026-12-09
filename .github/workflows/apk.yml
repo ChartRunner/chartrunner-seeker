@@ -6,9 +6,9 @@ name: apk
 #   Without the secrets the tag build fails instead of publishing a debug-signed APK.
 on:
   workflow_dispatch:
+  # Every push to the PR builds (~35 min). For pull_request, path filters look at the whole PR diff, so they cannot
+  # skip a text-only commit (measured 09.12.: 8439aaf built). Put [skip ci] in such commit messages instead.
   pull_request:
-    # Texts and store images do not change the APK; skip the ~35 min build for them (Actions budget).
-    paths-ignore: ['store/**', '**/*.md']
   push:
     tags: ['v*']
 
