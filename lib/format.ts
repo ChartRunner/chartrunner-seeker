@@ -9,7 +9,10 @@ export function fmtPrice(p: number | null | undefined): string {
 
 export function fmtPct(p: number | null | undefined): string {
   if (p == null || !Number.isFinite(p)) return '–'
-  return `${p >= 0 ? '+' : ''}${p.toFixed(2)}%`
+  const s = p.toFixed(2)
+  // A move that rounds to zero has no direction: '0.00%', never '-0.00%' or '+0.00%'.
+  if (Number(s) === 0) return '0.00%'
+  return `${p > 0 ? '+' : ''}${s}%`
 }
 
 /** "14:05" in the phone's local time. */

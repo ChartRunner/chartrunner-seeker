@@ -158,13 +158,19 @@ export default function RunScreen() {
         <GameCanvas s={run} width={width} height={height} skin={skin} />
       </Pressable>
       <SafeAreaView style={st.hud} pointerEvents="box-none">
-        <Pressable onPress={goBack} style={st.close} hitSlop={12} accessibilityLabel="Leave run">
-          <Text style={st.closeText}>✕</Text>
-        </Pressable>
-        <View style={st.hudRow} pointerEvents="none">
-          <Text style={st.hudBig}>{market.symbol}</Text>
-          <Text style={st.hud}>{'♥'.repeat(run.lives) + '♡'.repeat(Math.max(0, LIVES - run.lives))}</Text>
-          <Text style={st.hud}>● {run.coins}</Text>
+        <View style={st.hudRow} pointerEvents="box-none">
+          <Text style={st.hudBig} pointerEvents="none">
+            {market.symbol}
+          </Text>
+          <Text style={st.hudText} pointerEvents="none">
+            {'♥'.repeat(run.lives) + '♡'.repeat(Math.max(0, LIVES - run.lives))}
+          </Text>
+          <Text style={st.hudText} pointerEvents="none">
+            ● {run.coins}
+          </Text>
+          <Pressable onPress={goBack} style={st.close} hitSlop={12} accessibilityLabel="Leave run">
+            <Text style={st.closeText}>✕</Text>
+          </Pressable>
         </View>
         <Text style={st.hudSmall} pointerEvents="none">
           {motion === false
@@ -215,13 +221,12 @@ const st = StyleSheet.create({
     right: 0,
     padding: 16,
     gap: 4,
-    color: C.type,
-    fontFamily: MONO,
-    fontSize: 16,
   },
-  close: { position: 'absolute', top: 12, right: 16, zIndex: 2, padding: 4 },
+  // Inside the HUD row (not absolute), so it stays below the status bar via the SafeAreaView inset.
+  hudText: { color: C.type, fontFamily: MONO, fontSize: 16 },
+  close: { marginLeft: 'auto', padding: 4 },
   closeText: { color: C.type, fontSize: 22 },
-  hudRow: { flexDirection: 'row', gap: 16, alignItems: 'baseline' },
+  hudRow: { flexDirection: 'row', gap: 16, alignItems: 'center' },
   hudBig: { color: C.signal, fontFamily: MONO, fontSize: 22, fontWeight: 'bold' },
   hudSmall: { color: C.muted, fontFamily: MONO, fontSize: 11 },
   overlay: {

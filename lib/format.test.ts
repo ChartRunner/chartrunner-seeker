@@ -13,5 +13,9 @@ describe('format', () => {
     expect(fmtPrice(0.0000234)).toBe('$0.0000234')
     expect(fmtPct(1.234)).toBe('+1.23%')
     expect(fmtPct(-0.5)).toBe('-0.50%')
+    // bekannter Fall 09.12. (SKR): -0.004 % zeigte '-0.00%'
+    expect(fmtPct(-0.004)).toBe('0.00%')
+    expect(fmtPct(0.004)).toBe('0.00%')
+    expect(fmtPct(-0)).toBe('0.00%')
   })
 })

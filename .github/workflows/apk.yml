@@ -10,6 +10,11 @@ on:
   push:
     tags: ['v*']
 
+# Actions budget is tight: one APK build per branch; a newer push cancels the build still running.
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
