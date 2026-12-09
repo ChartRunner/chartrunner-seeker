@@ -38,7 +38,11 @@ jobs:
           CODE=$(echo "$V" | awk -F. '{ printf "%d", $1*10000 + $2*100 + $3 }')
           node -e "const f='app.json';const j=require('./'+f);j.expo.version='$V';j.expo.android.versionCode=$CODE;require('fs').writeFileSync(f,JSON.stringify(j,null,2)+'\n')"
       - run: npx expo prebuild -p android --clean
-      - run: cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon
+      # The native builds (Skia, Reanimated, Hermes) ran the 16 GB runner out of memory with default parallelism
+      # (run 48262071968 ended with "runner has received a shutdown signal" during CMake): cap workers and heap.
+      - run: cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon --max-workers=2 -Dorg.gradle.jvmargs="-Xmx4g -XX:MaxMetaspaceSize=1g"
+        env:
+          CMAKE_BUILD_PARALLEL_LEVEL: 2
       - name: Sign with the release key
         if: startsWith(github.ref, 'refs/tags/v')
         env:
