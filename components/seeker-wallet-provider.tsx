@@ -39,6 +39,12 @@ export interface SeekerWalletContextValue {
   signMessages: (message: Uint8Array, address?: Address) => Promise<Uint8Array>
 }
 
+/**
+ * The library default is 30 s. The first connect after a reset starts the wallet app cold and ran past that in the
+ * emulator (09.12., Fake Wallet: first attempt timed out, second worked), so allow 60 s.
+ */
+const ASSOCIATION_TIMEOUT_MS = 60_000
+
 const SeekerWalletContext = createContext<SeekerWalletContextValue>({} as SeekerWalletContextValue)
 
 export function useSeekerWallet() {
@@ -56,7 +62,7 @@ export function SeekerWalletProvider({
   const { data: authorization } = useQuery({
     queryKey,
     queryFn: async () => {
-      await SeekerConnect.configure({ chain, identity })
+      await SeekerConnect.configure({ chain, identity, associationTimeoutMs: ASSOCIATION_TIMEOUT_MS })
       const restored = await SeekerConnect.restore()
       return restored?.chain === chain ? restored : null
     },
@@ -67,7 +73,7 @@ export function SeekerWalletProvider({
     const account = toAccount(authorization)
 
     async function seeker() {
-      await SeekerConnect.configure({ chain, identity })
+      await SeekerConnect.configure({ chain, identity, associationTimeoutMs: ASSOCIATION_TIMEOUT_MS })
       return SeekerConnect
     }
 

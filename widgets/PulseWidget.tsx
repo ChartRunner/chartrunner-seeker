@@ -26,7 +26,7 @@ function Row({ item }: { item: PulseItem }) {
     <FlexWidget
       clickAction="OPEN_URI"
       clickActionData={{ uri: `chartrunner-seeker://run?id=${item.id}&src=widget` }}
-      style={{ flexDirection: 'row', alignItems: 'center', width: 'match_parent', paddingVertical: 4 }}
+      style={{ flexDirection: 'row', alignItems: 'center', width: 'match_parent', paddingVertical: 2 }}
     >
       <TextWidget text={item.symbol} style={{ fontSize: 15, fontWeight: 'bold', color: C.type, width: 48 }} />
       {item.spark.length > 1 ? <SvgWidget svg={sparkSvg(item.spark, up)} style={{ width: 90, height: 24 }} /> : null}
@@ -65,14 +65,22 @@ export function PulseWidget({ items, readAt, streakDays, error }: PulseWidgetPro
       )}
       <FlexWidget style={{ flexDirection: 'row', width: 'match_parent', alignItems: 'center', marginTop: 4 }}>
         <TextWidget
-          text={readAt ? `Source: CoinGecko · ${fmtAsOf(readAt)}` : 'Source: CoinGecko'}
+          text={readAt ? `Data provided by CoinGecko · ${fmtAsOf(readAt)}` : 'Data provided by CoinGecko'}
           style={{ fontSize: 10, color: C.dim }}
         />
         <FlexWidget style={{ flex: 1 }} />
         <FlexWidget
           clickAction="OPEN_URI"
           clickActionData={{ uri: 'chartrunner-seeker://run?id=solana&src=widget' }}
-          style={{ backgroundColor: C.signal, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 6 }}
+          // Fixed height with centred text: with vertical padding the label was cut at the bottom ("RIIN", emulator 09.12.).
+          style={{
+            backgroundColor: C.signal,
+            borderRadius: 10,
+            paddingHorizontal: 14,
+            height: 30,
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
         >
           <TextWidget text="RUN ›" style={{ fontSize: 13, fontWeight: 'bold', color: C.ground }} />
         </FlexWidget>
