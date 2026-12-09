@@ -13,7 +13,7 @@ Stand 09.12.2026. Englische Texte gehen so in das Publisher-Portal; Platzhalter 
 | Website                 | https://chartrunner.xyz                            |                   |
 | Datenschutz-URL         | PRIVACY_URL (öffentliches HTTPS, siehe unten)      | Pflicht           |
 | Nutzungsbedingungen-URL | TERMS_URL                                          | Pflicht           |
-| Support-/Kontakt-E-Mail | CONTACT_EMAIL                                      | Pflicht           |
+| Support-/Kontakt-E-Mail | info@chartrunner.xyz (JR, 09.12.)                  | Pflicht           |
 | Copyright               | © 2026 ChartRunner                                 |                   |
 | Sprache                 | English                                            |                   |
 
@@ -51,7 +51,7 @@ Stand 09.12.2026. Englische Texte gehen so in das Publisher-Portal; Platzhalter 
 ## Datenschutz- und AGB-URL
 
 `PRIVACY.md` und `TERMS.md` müssen unter öffentlichem HTTPS erreichbar sein. Möglichkeiten: GitHub-Link, sobald das Repo
-öffentlich ist, oder als Seite auf chartrunner.xyz (Landing). CONTACT_EMAIL in beiden Dateien ersetzen.
+öffentlich ist, oder als Seite auf chartrunner.xyz (Landing).
 
 ## Schritte im Publisher-Portal (JR, nicht Claude)
 

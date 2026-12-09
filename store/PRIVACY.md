@@ -47,4 +47,4 @@ address. We delete it within 30 days.
 
 ## Contact
 
-ChartRunner – CONTACT_EMAIL
+ChartRunner – info@chartrunner.xyz

@@ -16,4 +16,4 @@ _Last updated: 9 December 2026_
    liable for damages from using it.
 7. **Changes.** We may update these terms; the date above shows the current version.
 
-Contact: ChartRunner – CONTACT_EMAIL
+Contact: ChartRunner – info@chartrunner.xyz

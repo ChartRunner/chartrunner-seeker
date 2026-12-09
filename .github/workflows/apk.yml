@@ -7,6 +7,8 @@ name: apk
 on:
   workflow_dispatch:
   pull_request:
+    # Texts and store images do not change the APK; skip the ~35 min build for them (Actions budget).
+    paths-ignore: ['store/**', '**/*.md']
   push:
     tags: ['v*']
 
