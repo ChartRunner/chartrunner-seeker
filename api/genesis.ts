@@ -48,7 +48,9 @@ export async function POST(request: Request): Promise<Response> {
   try {
     mints = (await getSeekerGenesisTokens(createSolanaRpc(rpcUrl), wallet)).map((t) => t.mint)
   } catch (e) {
-    return json({ error: 'rpc', message: `Could not read Solana: ${(e as Error).message}` }, 502)
+    // The RPC URL carries a key; the runtime's error text can quote it. Name only, never the message.
+    console.error('genesis rpc failed:', (e as Error).name)
+    return json({ error: 'rpc', message: 'Could not read Solana' }, 502)
   }
   if (mints.length === 0) {
     const none: GenesisClaimResponse = { eligible: false, mint: null, claim: null }
@@ -66,6 +68,7 @@ export async function POST(request: Request): Promise<Response> {
     }
     return json({ eligible: true, mint: mints[0], claim: 'other_wallet' } satisfies GenesisClaimResponse)
   } catch (e) {
-    return json({ error: 'store', message: `Claim store failed: ${(e as Error).message}` }, 502)
+    console.error('genesis claim store failed:', (e as Error).name)
+    return json({ error: 'store', message: 'Claim store failed' }, 502)
   }
 }

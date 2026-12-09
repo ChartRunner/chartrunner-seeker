@@ -23,7 +23,11 @@ export class CgError extends Error {
 }
 
 export function cgEndpoint(env: CgEnv): { base: string; headers: Record<string, string> } {
-  const key = env.COINGECKO_API_KEY
+  const key = env.COINGECKO_API_KEY?.trim()
+  // A key with whitespace inside (e.g. pasted twice, one per line) is invalid as a header value.
+  // Refuse it here with a message that never contains the key.
+  if (key && /\s/.test(key))
+    throw new CgError('not_configured', 'COINGECKO_API_KEY contains whitespace or line breaks; store exactly one key')
   const accept = { accept: 'application/json' }
   if (!key) return { base: 'https://api.coingecko.com/api/v3', headers: accept }
   if (env.COINGECKO_KEY_TYPE === 'pro')
@@ -42,7 +46,9 @@ export async function cgGet(env: CgEnv, path: string, fetchImpl: typeof fetch = 
   try {
     res = await fetchImpl(`${base}${path}`, { headers, signal: AbortSignal.timeout(TIMEOUT_MS) })
   } catch (e) {
-    throw new CgError('upstream', `CoinGecko not reachable: ${(e as Error).message}`)
+    // The runtime's message can quote request headers, i.e. the key. Log the kind only, never the message.
+    console.error('coingecko fetch failed:', (e as Error).name)
+    throw new CgError('upstream', 'CoinGecko not reachable')
   }
   if (res.status === 429) throw new CgError('rate_limited', 'CoinGecko rate limit reached')
   if (!res.ok) throw new CgError('upstream', `CoinGecko answered ${res.status}`)

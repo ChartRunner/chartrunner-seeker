@@ -10,6 +10,19 @@ describe('cgEndpoint', () => {
   it('refuses an untyped key', () => {
     expect(() => cgEndpoint({ COINGECKO_API_KEY: 'k' })).toThrow(CgError)
   })
+  it('refuses a key with line breaks without echoing it', () => {
+    let msg = ''
+    try {
+      cgEndpoint({ COINGECKO_API_KEY: 'SECRETk\nSECRETk', COINGECKO_KEY_TYPE: 'pro' })
+    } catch (e) {
+      msg = (e as Error).message
+    }
+    expect(msg).toMatch(/whitespace/)
+    expect(msg).not.toContain('SECRET')
+  })
+  it('trims surrounding whitespace', () => {
+    expect(cgEndpoint({ COINGECKO_API_KEY: ' k\n', COINGECKO_KEY_TYPE: 'pro' }).headers['x-cg-pro-api-key']).toBe('k')
+  })
 })
 
 describe('parseOhlc', () => {
