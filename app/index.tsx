@@ -7,7 +7,7 @@ import { Attribution } from '../components/Attribution'
 import { Btn } from '../components/Btn'
 import { useSeekerWallet } from '../components/seeker-wallet-provider'
 import { Sparkline } from '../components/Sparkline'
-import { C, MONO } from '../constants/theme'
+import { C, F, RADIUS, track } from '../constants/theme'
 import { api } from '../lib/api/client'
 import { fmtAsOf, fmtPct, fmtPrice } from '../lib/format'
 import { claimGenesis } from '../lib/genesis'
@@ -215,11 +215,18 @@ function Row({ label, value, onChange }: { label: string; value: boolean; onChan
 const st = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.ground },
   content: { padding: 16, gap: 14 },
-  brand: { color: C.signal, fontFamily: MONO, fontSize: 13, letterSpacing: 3 },
-  title: { color: C.type, fontSize: 28, fontWeight: 'bold' },
-  card: { backgroundColor: C.surface, borderColor: C.line, borderWidth: 1, borderRadius: 14, padding: 16, gap: 10 },
-  h: { color: C.type, fontSize: 17, fontWeight: 'bold' },
-  big: { color: C.signal, fontSize: 32, fontWeight: 'bold', fontFamily: MONO },
+  brand: { color: C.signal, fontFamily: F.monoSemi, fontSize: 13, letterSpacing: track(13) * 3 },
+  title: { color: C.type, fontFamily: F.sansSemi, fontSize: 28 },
+  card: {
+    backgroundColor: C.ground,
+    borderColor: C.border,
+    borderWidth: 1,
+    borderRadius: RADIUS,
+    padding: 16,
+    gap: 10,
+  },
+  h: { color: C.muted, fontFamily: F.monoMedium, fontSize: 11, letterSpacing: track(11), textTransform: 'uppercase' },
+  big: { color: C.signal, fontSize: 32, fontFamily: F.monoSemi },
   market: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -228,12 +235,12 @@ const st = StyleSheet.create({
     borderBottomColor: C.line,
     borderBottomWidth: 1,
   },
-  sym: { color: C.type, fontFamily: MONO, fontSize: 16, fontWeight: 'bold' },
-  price: { color: C.type, fontFamily: MONO, fontSize: 15 },
-  run: { color: C.signal, fontFamily: MONO, fontWeight: 'bold', marginLeft: 6 },
-  line: { color: C.type, fontSize: 15 },
-  dim: { color: C.muted, fontSize: 14, lineHeight: 20 },
-  small: { color: C.dim, fontSize: 11 },
-  err: { color: C.down, fontSize: 13 },
+  sym: { color: C.type, fontFamily: F.monoSemi, fontSize: 16 },
+  price: { color: C.type, fontFamily: F.mono, fontSize: 15 },
+  run: { color: C.signal, fontFamily: F.monoSemi, letterSpacing: track(14), marginLeft: 6 },
+  line: { color: C.type, fontFamily: F.sans, fontSize: 15 },
+  dim: { color: C.muted, fontFamily: F.sans, fontSize: 14, lineHeight: 20 },
+  small: { color: C.muted, fontFamily: F.mono, fontSize: 11 },
+  err: { color: C.down, fontFamily: F.sans, fontSize: 13 },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
 })

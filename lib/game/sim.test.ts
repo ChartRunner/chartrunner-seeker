@@ -1,6 +1,18 @@
 import { describe, expect, it } from 'vitest'
 import type { Candle } from '../../shared/types'
-import { CANDLE_W, DT, buildWorld, createRun, groundAt, isHoleAt, result, step, type Input, type RunState } from './sim'
+import {
+  BODY_W,
+  CANDLE_W,
+  DT,
+  buildWorld,
+  createRun,
+  groundAt,
+  isHoleAt,
+  result,
+  step,
+  type Input,
+  type RunState,
+} from './sim'
 
 function candles(moves: number[], start = 100): Candle[] {
   let p = start
@@ -34,9 +46,16 @@ describe('buildWorld', () => {
     const w = buildWorld(candles([-0.1, -0.1, -0.1, 0.001, 0.001, -0.001, 0.001, -0.001, -0.1, -0.1]))
     for (const i of [0, 1, 2, 8, 9]) expect(w.holes.has(i)).toBe(false)
   })
-  it('interpolates the ground between candle centres', () => {
+  it('keeps the ground flat on a body top and ramps across the gap', () => {
     const w = buildWorld(flat(10))
-    expect(groundAt(w, CANDLE_W / 2)).toBeCloseTo((w.heights[0] + w.heights[1]) / 2)
+    expect(groundAt(w, CANDLE_W)).toBe(w.heights[1])
+    expect(groundAt(w, CANDLE_W + BODY_W / 2)).toBe(w.heights[1])
+    expect(groundAt(w, CANDLE_W * 1.5)).toBeCloseTo((w.heights[1] + w.heights[2]) / 2)
+  })
+  it('puts the ground on the body top, not the close', () => {
+    const w = buildWorld(flat(10))
+    const k = w.candles[2]
+    expect(w.heights[2]).toBeCloseTo(((Math.max(k.o, k.c) - w.lo) / w.span) * 300)
   })
 })
 

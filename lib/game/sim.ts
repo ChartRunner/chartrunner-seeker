@@ -10,6 +10,8 @@ export const DT = 1 / 60
 export const CANDLE_W = 60
 /** Height of the price range in world units. */
 export const WORLD_H = 300
+/** Candle body width in world units; the rest of CANDLE_W is the gap where the ground ramps to the next body. */
+export const BODY_W = 50
 const GRAVITY = 900
 const JUMP_V = 330
 const BASE_SPEED = 140
@@ -75,11 +77,11 @@ function median(xs: number[]): number {
 
 export function buildWorld(candles: Candle[]): World {
   if (candles.length < 8) throw new Error('need at least 8 candles for a run')
-  const closes = candles.map((k) => k.c)
-  const lo = Math.min(...closes)
-  const hi = Math.max(...closes)
+  // The runner stands on the body tops (as in chartrunner-v2); the scale spans every wick so all of it is drawn.
+  const lo = Math.min(...candles.map((k) => k.l))
+  const hi = Math.max(...candles.map((k) => k.h))
   const span = hi - lo || hi * 0.001 || 1
-  const heights = closes.map((c) => ((c - lo) / span) * WORLD_H)
+  const heights = candles.map((k) => ((Math.max(k.o, k.c) - lo) / span) * WORLD_H)
 
   const moves = candles.map((k) => (k.c - k.o) / k.o)
   const typical = median(moves.map(Math.abs)) || 1e-9
@@ -100,12 +102,17 @@ export function priceHeight(w: World, price: number): number {
   return ((price - w.lo) / w.span) * WORLD_H
 }
 
-/** Ground height at world x, linear between candle centres. */
+/** Ground height at world x: flat across a candle's body top, a straight ramp across the gap to the next body. */
 export function groundAt(w: World, x: number): number {
-  const f = Math.max(0, Math.min(w.heights.length - 1, x / CANDLE_W))
-  const i = Math.floor(f)
-  const j = Math.min(w.heights.length - 1, i + 1)
-  return w.heights[i] + (w.heights[j] - w.heights[i]) * (f - i)
+  const n = w.heights.length
+  const i = Math.max(0, Math.min(n - 1, Math.round(x / CANDLE_W)))
+  const d = x - i * CANDLE_W
+  if (Math.abs(d) <= BODY_W / 2) return w.heights[i]
+  const a = d > 0 ? i : i - 1
+  const b = a + 1
+  if (a < 0 || b >= n) return w.heights[i]
+  const f = (x - (a * CANDLE_W + BODY_W / 2)) / (CANDLE_W - BODY_W)
+  return w.heights[a] + (w.heights[b] - w.heights[a]) * f
 }
 
 export function candleIndexAt(w: World, x: number): number {

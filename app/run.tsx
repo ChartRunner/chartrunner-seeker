@@ -6,10 +6,10 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { Attribution } from '../components/Attribution'
 import { Btn } from '../components/Btn'
 import { GameCanvas } from '../components/GameCanvas'
-import { C, MONO } from '../constants/theme'
+import { C, F, RADIUS, track } from '../constants/theme'
 import { api } from '../lib/api/client'
 import { fmtAsOf, fmtPct } from '../lib/format'
-import { DT, LIVES, createRun, result, step, type RunResult, type RunState } from '../lib/game/sim'
+import { CANDLE_W, DT, LIVES, createRun, result, step, type RunResult, type RunState } from '../lib/game/sim'
 import { useMotionInput } from '../lib/game/useMotionInput'
 import { usePedometer } from '../lib/steps/usePedometer'
 import { recordWidgetRun, streakBonus } from '../lib/streak/streak'
@@ -130,7 +130,7 @@ export default function RunScreen() {
     const enough = candles.data.candles.length >= 8
     return (
       <Shell>
-        <Text style={st.hudBig}>{market.symbol}</Text>
+        <Text style={st.hudBigStart}>{market.symbol}</Text>
         {enough ? (
           <>
             <Text style={[st.dim, { textAlign: 'center' }]}>
@@ -158,39 +158,61 @@ export default function RunScreen() {
         <GameCanvas s={run} width={width} height={height} skin={skin} />
       </Pressable>
       <SafeAreaView style={st.hud} pointerEvents="box-none">
+        <View style={st.progress} pointerEvents="none">
+          <View
+            style={[st.progressFill, { width: `${Math.round(Math.min(1, run.x / run.world.length) * 1000) / 10}%` }]}
+          />
+        </View>
         <View style={st.hudRow} pointerEvents="box-none">
           <Text style={st.hudBig} pointerEvents="none">
             {market.symbol}
           </Text>
-          <Text style={st.hudText} pointerEvents="none">
-            {'♥'.repeat(run.lives) + '♡'.repeat(Math.max(0, LIVES - run.lives))}
+          <Text style={st.key} pointerEvents="none">
+            LIVES
           </Text>
-          <Text style={st.hudText} pointerEvents="none">
-            ● {run.coins}
+          <View style={st.lives} pointerEvents="none">
+            {Array.from({ length: LIVES }, (_, i) => (
+              <View key={i} style={i < run.lives ? st.lifeOn : st.lifeOff} />
+            ))}
+          </View>
+          <Text style={st.key} pointerEvents="none">
+            COINS <Text style={st.val}>{run.coins}</Text>
+          </Text>
+          <Text style={st.key} pointerEvents="none">
+            CANDLE{' '}
+            <Text style={st.val}>
+              {Math.min(run.world.candles.length, Math.round(run.x / CANDLE_W) + 1)}/{run.world.candles.length}
+            </Text>
           </Text>
           <Pressable onPress={goBack} style={st.close} hitSlop={12} accessibilityLabel="Leave run">
             <Text style={st.closeText}>✕</Text>
           </Pressable>
         </View>
         <Text style={st.hudSmall} pointerEvents="none">
-          {motion === false
-            ? 'No motion sensor: tap to jump'
-            : 'Tilt right to sprint, left to brake. Flick up or tap to jump.'}
-          {jog && pedo.status === 'on' ? `  ·  Jog: ${pedo.mode}` : ''}
-          {bonus > 1 ? `  ·  Streak bonus ×${bonus.toFixed(1)}` : ''}
+          {motion === false ? 'NO MOTION SENSOR · TAP TO JUMP' : 'TILT → SPRINT · TILT ← BRAKE · TAP TO JUMP'}
+          {jog && pedo.status === 'on' ? ` · JOG: ${pedo.mode.toUpperCase()}` : ''}
+          {bonus > 1 ? ` · STREAK ×${bonus.toFixed(1)}` : ''}
         </Text>
-        <Text style={st.hudSmall} pointerEvents="none">
+      </SafeAreaView>
+      <SafeAreaView edges={['bottom']} style={st.foot} pointerEvents="none">
+        <Text style={st.attr}>
           Data provided by CoinGecko · {candles.data.intervalMin} min candles · as of {fmtAsOf(candles.data.readAt)}
         </Text>
       </SafeAreaView>
       {done && (
         <View style={st.overlay}>
           <View style={st.card}>
-            <Text style={st.cardTitle}>{done.finished ? 'Finish!' : 'Run over'}</Text>
+            <Text style={st.key}>{done.finished ? 'FINISH' : 'RUN OVER'}</Text>
             <Text style={st.score}>{done.score}</Text>
-            <Text style={st.dim}>
-              {done.candlesRun} candles · {done.coins} coins · {done.seconds}s
-              {best != null ? ` · best ${Math.max(best, done.score)}` : ''}
+            <Text style={st.key}>
+              CANDLES <Text style={st.val}>{done.candlesRun}</Text>
+              {'   '}COINS <Text style={st.val}>{done.coins}</Text>
+              {'   '}TIME <Text style={st.val}>{done.seconds}S</Text>
+              {best != null ? (
+                <>
+                  {'   '}BEST <Text style={st.val}>{Math.max(best, done.score)}</Text>
+                </>
+              ) : null}
             </Text>
             <Text style={st.line}>
               {market.symbol} moved {fmtPct(done.marketMovePct)} over the candles you ran.
@@ -219,41 +241,58 @@ const st = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    padding: 16,
-    gap: 4,
+    paddingHorizontal: 16,
+    gap: 6,
   },
-  // Inside the HUD row (not absolute), so it stays below the status bar via the SafeAreaView inset.
-  hudText: { color: C.type, fontFamily: MONO, fontSize: 16 },
-  close: { marginLeft: 'auto', padding: 4 },
-  closeText: { color: C.type, fontSize: 22 },
-  hudRow: { flexDirection: 'row', gap: 16, alignItems: 'center' },
-  hudBig: { color: C.signal, fontFamily: MONO, fontSize: 22, fontWeight: 'bold' },
-  hudSmall: { color: C.muted, fontFamily: MONO, fontSize: 11 },
+  // Run progress as in v2 (drawProgress): Border track, Signal fill, 3 px, right under the status bar.
+  progress: { height: 3, backgroundColor: C.border, marginHorizontal: -16, marginBottom: 10 },
+  progressFill: { height: 3, backgroundColor: C.signal },
+  hudRow: { flexDirection: 'row', gap: 10, alignItems: 'center' },
+  hudBig: { color: C.signal, fontFamily: F.monoSemi, fontSize: 20, marginRight: 6 },
+  key: { color: C.muted, fontFamily: F.monoMedium, fontSize: 11, letterSpacing: track(11) },
+  val: { color: C.type, fontFamily: F.monoMedium },
+  lives: { flexDirection: 'row', gap: 4, marginLeft: -4, marginRight: 4 },
+  lifeOn: { width: 9, height: 9, backgroundColor: C.signal },
+  lifeOff: { width: 9, height: 9, borderWidth: 1, borderColor: C.border },
+  close: {
+    marginLeft: 'auto',
+    width: 32,
+    height: 32,
+    borderWidth: 1,
+    borderColor: C.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  closeText: { color: C.type, fontSize: 16 },
+  hudSmall: { color: C.muted, fontFamily: F.monoMedium, fontSize: 10, letterSpacing: track(10) },
+  foot: { position: 'absolute', left: 16, right: 16, bottom: 12 },
+  attr: { color: C.muted, fontFamily: F.mono, fontSize: 10 },
   overlay: {
     position: 'absolute',
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
-    backgroundColor: 'rgba(10,10,10,0.82)',
+    backgroundColor: 'rgba(10,10,10,0.86)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   card: {
-    backgroundColor: C.surface,
-    borderColor: C.line,
+    backgroundColor: C.ground,
+    borderColor: C.border,
     borderWidth: 1,
-    borderRadius: 16,
-    padding: 24,
-    gap: 10,
+    borderTopColor: C.signal,
+    borderTopWidth: 3,
+    borderRadius: RADIUS,
+    padding: 22,
+    gap: 12,
     width: '86%',
   },
-  title: { color: C.type, fontSize: 24, fontWeight: 'bold' },
-  cardTitle: { color: C.type, fontSize: 22, fontWeight: 'bold' },
-  score: { color: C.signal, fontSize: 48, fontWeight: 'bold', fontFamily: MONO },
-  line: { color: C.type, fontSize: 15 },
-  dim: { color: C.muted, fontSize: 14 },
-  small: { color: C.dim, fontSize: 11 },
-  err: { color: C.down, fontSize: 15, textAlign: 'center' },
+  hudBigStart: { color: C.signal, fontFamily: F.monoSemi, fontSize: 28 },
+  score: { color: C.signal, fontSize: 52, fontFamily: F.monoSemi },
+  line: { color: C.type, fontFamily: F.sans, fontSize: 15 },
+  dim: { color: C.muted, fontFamily: F.sans, fontSize: 14, lineHeight: 20 },
+  small: { color: C.muted, fontFamily: F.mono, fontSize: 11 },
+  err: { color: C.down, fontFamily: F.sans, fontSize: 15, textAlign: 'center' },
   row: { flexDirection: 'row', gap: 10 },
 })
