@@ -12,6 +12,10 @@ on:
   push:
     tags: ['v*']
 
+# The release step attaches the APK; the org default token is read-only (v1.0.1 run 49171955011 failed there).
+permissions:
+  contents: write
+
 # Actions budget is tight: one APK build per branch; a newer push cancels the build still running.
 concurrency:
   group: apk-${{ github.ref }}
