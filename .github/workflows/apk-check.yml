@@ -1,4 +1,5 @@
 name: apk-check
+# Run 1 on v1.0.1 (13.12.).
 
 # Leak check of a released APK (plan gate LS.apk-leck): unpack the APK attached to a release and count matches of
 # key patterns. Prints counts and file names only, never the matched text.
