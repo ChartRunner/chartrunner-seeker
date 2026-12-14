@@ -2,9 +2,11 @@ import * as Notifications from 'expo-notifications'
 import { Stack, router } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
+import { Linking } from 'react-native'
 import 'react-native-reanimated'
 import { AppProviders } from '@/components/app-providers'
 import { C } from '@/constants/theme'
+import { handOff, openLinkSrc } from '@/lib/original/handoff'
 
 export default function RootLayout() {
   // A tap on the daily reminder opens the screen it points to (RUN into the original ChartRunner).
@@ -13,6 +15,15 @@ export default function RootLayout() {
       const url = r.notification.request.content.data?.url
       if (typeof url === 'string' && url.startsWith('chartrunner-seeker://'))
         router.push(url.replace('chartrunner-seeker://', '/'))
+    })
+    return () => sub.remove()
+  }, [])
+  // App already running: a widget RUN arrives as a link event. Hand over to the original ChartRunner here, without
+  // relying on the router reaching /open (Seeker test 14.12.: a warm tap showed only this app's home screen).
+  useEffect(() => {
+    const sub = Linking.addEventListener('url', ({ url }) => {
+      const src = openLinkSrc(url)
+      if (src !== null) handOff(src).catch(() => undefined)
     })
     return () => sub.remove()
   }, [])
