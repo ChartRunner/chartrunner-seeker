@@ -1,9 +1,9 @@
 name: apk-check
-# Run 1 on v1.0.1 (13.12.).
+# Run 1 on v1.0.2 (13.12.).
 
 # Leak check of a released APK (plan gate LS.apk-leck): unpack the APK attached to a release and count matches of
 # key patterns. Prints counts and file names only, never the matched text.
-# workflow_dispatch only works once this file is on main; until then push the branch check/apk (checks v1.0.1).
+# workflow_dispatch only works once this file is on main; until then push the branch check/apk (checks v1.0.2).
 on:
   push:
     branches: ['check/apk']
@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
-      TAG: ${{ inputs.tag || 'v1.0.1' }}
+      TAG: ${{ inputs.tag || 'v1.0.2' }}
     steps:
       - name: Download the release APK
         run: |
