@@ -3,25 +3,17 @@ import { useEffect, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { Btn } from '../components/Btn'
 import { C, F, track } from '../constants/theme'
-import { openOriginal } from '../lib/original'
-import { store } from '../lib/store'
-import { recordWidgetRun } from '../lib/streak/streak'
-import { refreshWidget } from '../widgets/update'
+import { handOff } from '../lib/original/handoff'
 
-/** Target of the widget's RUN: counts the daily streak, then hands over to the original ChartRunner. */
+/** Target of the widget's RUN on a cold start: counts the daily streak, then hands over to the original ChartRunner. */
 export default function Open() {
   const { src } = useLocalSearchParams<{ src?: string }>()
   const [err, setErr] = useState<string | null>(null)
 
   useEffect(() => {
     const go = async () => {
-      if (src === 'widget') {
-        const next = recordWidgetRun(await store.streak(), new Date())
-        await store.setStreak(next)
-        refreshWidget().catch(() => undefined)
-      }
       try {
-        await openOriginal()
+        await handOff(src)
         router.replace('/')
       } catch (e) {
         setErr((e as Error).message)
