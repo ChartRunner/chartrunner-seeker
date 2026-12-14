@@ -35,8 +35,15 @@ export interface SeekerWalletContextValue {
   identity: DappIdentity
   sendTransactions: (instructions: Instruction[]) => Promise<string>
   signIn: (payload?: SeekerSignInPayload) => Promise<SeekerSignInResult>
-  signMessages: (message: Uint8Array) => Promise<Uint8Array>
+  /** `address` skips the context account, which is still empty in the render right after connect(). */
+  signMessages: (message: Uint8Array, address?: Address) => Promise<Uint8Array>
 }
+
+/**
+ * The library default is 30 s. The first connect after a reset starts the wallet app cold and ran past that in the
+ * emulator (09.12., Fake Wallet: first attempt timed out, second worked), so allow 60 s.
+ */
+const ASSOCIATION_TIMEOUT_MS = 60_000
 
 const SeekerWalletContext = createContext<SeekerWalletContextValue>({} as SeekerWalletContextValue)
 
@@ -55,7 +62,7 @@ export function SeekerWalletProvider({
   const { data: authorization } = useQuery({
     queryKey,
     queryFn: async () => {
-      await SeekerConnect.configure({ chain, identity })
+      await SeekerConnect.configure({ chain, identity, associationTimeoutMs: ASSOCIATION_TIMEOUT_MS })
       const restored = await SeekerConnect.restore()
       return restored?.chain === chain ? restored : null
     },
@@ -66,7 +73,7 @@ export function SeekerWalletProvider({
     const account = toAccount(authorization)
 
     async function seeker() {
-      await SeekerConnect.configure({ chain, identity })
+      await SeekerConnect.configure({ chain, identity, associationTimeoutMs: ASSOCIATION_TIMEOUT_MS })
       return SeekerConnect
     }
 
@@ -114,8 +121,8 @@ export function SeekerWalletProvider({
         await setAuthorization(await client.restore())
         return result
       },
-      async signMessages(message) {
-        const { address } = connected()
+      async signMessages(message, signer) {
+        const address = signer ?? connected().address
         const [signed] = await (await seeker()).signMessages([address], [message])
         return signed
       },

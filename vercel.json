@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --ignore-scripts",
+  "buildCommand": "mkdir -p public && echo 'ChartRunner Seeker API' > public/index.html",
+  "outputDirectory": "public",
+  "functions": {
+    "api/genesis.ts": {
+      "includeFiles": "node_modules/@solana*/**"
+    }
+  }
+}

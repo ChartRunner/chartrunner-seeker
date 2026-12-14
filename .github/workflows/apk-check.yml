@@ -1,0 +1,52 @@
+name: apk-check
+
+# Leak check of a released APK (plan gate LS.apk-leck): unpack the APK attached to a release and count matches of
+# key patterns. Prints counts and file names only, never the matched text.
+# workflow_dispatch only works once this file is on main; until then push the branch check/apk (checks v1.0.1).
+on:
+  push:
+    branches: ['check/apk']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag whose APK is checked
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag || 'v1.0.1' }}
+    steps:
+      - name: Download the release APK
+        run: |
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p '*.apk' -D apk
+          ls -l apk
+          sha256sum apk/*.apk
+      - name: Unpack
+        run: |
+          mkdir x && cd x && unzip -q ../apk/*.apk && cd ..
+          echo "files: $(find x -type f | wc -l)"
+          ls -l x/assets/index.android.bundle || true
+      - name: Count key patterns (must all be 0)
+        run: |
+          fail=0
+          check() {
+            n=$(grep -rEaoc "$2" x | awk -F: '{s+=$NF} END {print s+0}')
+            files=$(grep -rEal "$2" x | sed 's#^x/##' | tr '\n' ' ')
+            echo "$1: $n ${files:+in $files}"
+            if [ "$n" != "0" ]; then fail=1; fi
+          }
+          check "CoinGecko key (CG-...)" 'CG-[A-Za-z0-9]{20,}'
+          check "CoinGecko key header" 'x[-_]cg[-_](pro|demo)[-_]api[-_]key'
+          check "COINGECKO_API_KEY name" 'COINGECKO_API_KEY'
+          check "SOLANA_RPC_URL name" 'SOLANA_RPC_URL'
+          check "RPC URL with api-key" 'api-key=[A-Za-z0-9-]{8,}'
+          check "Helius host" 'helius-rpc\.com'
+          check "private key block" 'BEGIN [A-Z ]*PRIVATE KEY'
+          echo "API base in bundle: $(grep -aoc 'chartrunner-seeker\.vercel\.app' x/assets/index.android.bundle || true)"
+          exit $fail

@@ -1,0 +1,110 @@
+name: apk
+
+# Builds the Android APK (arm64-v8a).
+# - Every run uploads the APK as a workflow artifact.
+# - A tag v* signs it with the release key from the repository secrets and attaches it to a GitHub release.
+#   Without the secrets the tag build fails instead of publishing a debug-signed APK.
+on:
+  workflow_dispatch:
+  # Every push to the PR builds (~35 min). For pull_request, path filters look at the whole PR diff, so they cannot
+  # skip a text-only commit (measured 09.12.: 8439aaf built). Put [skip ci] in such commit messages instead.
+  pull_request:
+  push:
+    tags: ['v*']
+
+# The release step attaches the APK; the org default token is read-only (v1.0.1 run 49171955011 failed there).
+permissions:
+  contents: write
+
+# Actions budget is tight: one APK build per branch; a newer push cancels the build still running.
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      EXPO_PUBLIC_API_BASE: ${{ vars.API_BASE }}
+    steps:
+      # Two runs lost the runner during the native CMake builds; free disk space the build doesn't use and log it.
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          df -h / && free -m
+      # Private-repo runners have 7.9 GB RAM; run 48266597851 reached 7.3 GB during the native builds and lost the runner.
+      - name: Add 10 GB swap
+        run: |
+          sudo swapoff -a || true
+          sudo fallocate -l 10G /swapfile2 && sudo chmod 600 /swapfile2 && sudo mkswap /swapfile2 && sudo swapon /swapfile2
+          free -m
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      # ubuntu-latest ships the Android SDK (ANDROID_HOME); android-actions/setup-android failed there on 08.12.
+      - run: echo "ANDROID_HOME=$ANDROID_HOME" && ls "$ANDROID_HOME/build-tools"
+      - run: npm ci
+      # Fail in the first minute, not after the ~35 min native build, when a tag build cannot be signed.
+      - name: Check the release key secrets are set
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          KS_B64: ${{ secrets.SEEKER_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.SEEKER_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SEEKER_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.SEEKER_KEY_PASSWORD }}
+        run: |
+          for n in KS_B64 KS_PASS KEY_ALIAS KEY_PASS; do test -n "${!n}" || { echo "Release key secret for $n missing"; exit 1; }; done
+      - name: Check the API address is set
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: test -n "$EXPO_PUBLIC_API_BASE" || (echo "Set the repository variable API_BASE" && exit 1)
+      - name: Version from tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          CODE=$(echo "$V" | awk -F. '{ printf "%d", $1*10000 + $2*100 + $3 }')
+          node -e "const f='app.json';const j=require('./'+f);j.expo.version='$V';j.expo.android.versionCode=$CODE;require('fs').writeFileSync(f,JSON.stringify(j,null,2)+'\n')"
+      - run: npx expo prebuild -p android --clean
+      # The native builds (Skia, Reanimated, Hermes) ran the 16 GB runner out of memory with default parallelism
+      # (run 48262071968 ended with "runner has received a shutdown signal" during CMake): cap workers and heap.
+      - run: |
+          (while true; do echo "[res] $(date +%T) $(free -m | awk '/Mem/ {m=$3"/"$2} /Swap/ {w=$3"/"$2} END {print "mem " m " MB, swap " w " MB"}') $(df -h / | awk 'NR==2 {print "disk " $3 "/" $2}')"; sleep 30; done) &
+          cd android && ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon --max-workers=2 -Dorg.gradle.jvmargs="-Xmx3g -XX:MaxMetaspaceSize=1g" -Pkotlin.compiler.execution.strategy=in-process
+        env:
+          CMAKE_BUILD_PARALLEL_LEVEL: 2
+      - name: Sign with the release key
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          KS_B64: ${{ secrets.SEEKER_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.SEEKER_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SEEKER_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.SEEKER_KEY_PASSWORD }}
+        run: |
+          test -n "$KS_B64" || (echo "Release key secrets missing" && exit 1)
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          IN=android/app/build/outputs/apk/release/app-release.apk
+          "$BT/zipalign" -f -p 4 "$IN" "$RUNNER_TEMP/aligned.apk"
+          "$BT/apksigner" sign --ks "$RUNNER_TEMP/release.jks" --ks-pass env:KS_PASS --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASS \
+            --out chartrunner-seeker.apk "$RUNNER_TEMP/aligned.apk"
+          # Print the full result: the certificate is public, and a grep on one output format failed silently
+          # (v1.0.0 run 48364309052 ended with exit 1 and no message at this line).
+          "$BT/apksigner" verify --verbose --print-certs chartrunner-seeker.apk
+          rm "$RUNNER_TEMP/release.jks"
+      - name: Unsigned-release copy for test installs
+        if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+        run: cp android/app/build/outputs/apk/release/app-release.apk chartrunner-seeker-test.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: chartrunner-seeker*.apk
+      - name: GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: chartrunner-seeker.apk
