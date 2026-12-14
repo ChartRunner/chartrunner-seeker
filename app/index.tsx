@@ -17,6 +17,7 @@ import { EMPTY_STREAK, streakAlive, streakBonus, type Streak } from '../lib/stre
 import { store, type SkinState } from '../lib/store'
 import { refreshWidget } from '../widgets/update'
 import { PriceAlerts } from '../components/PriceAlerts'
+import { RunnerBadge } from '../components/RunnerBadge'
 import type { PriceAlert } from '../lib/alerts/alerts'
 import { runAlerts } from '../lib/alerts/run'
 import { MARKETS } from '../shared/markets'
@@ -78,6 +79,7 @@ export default function Home() {
         }
         await store.setSkin(next)
         setSkin(next)
+        refreshWidget().catch(() => undefined)
         setGenesisMsg(
           r.claim === 'not_recorded'
             ? 'Genesis skin unlocked on this phone (server claim list not set up yet).'
@@ -96,6 +98,7 @@ export default function Home() {
     const next: SkinState = { ...skin, selected: skin.selected === 'genesis' ? 'runner' : 'genesis' }
     await store.setSkin(next)
     setSkin(next)
+    refreshWidget().catch(() => undefined)
   }
 
   const toggleRemind = async (on: boolean) => {
@@ -113,7 +116,10 @@ export default function Home() {
         contentContainerStyle={st.content}
         refreshControl={<RefreshControl refreshing={pulse.isFetching} onRefresh={() => void pulse.refetch()} />}
       >
-        <Text style={st.brand}>CHARTRUNNER</Text>
+        <View style={st.brandRow}>
+          <RunnerBadge cell={2.5} />
+          <Text style={st.brand}>CHARTRUNNER</Text>
+        </View>
         <Text style={st.title}>Run the real market.</Text>
         <Text style={st.dim}>Charts, practice trades, cups and rooms in the full ChartRunner app.</Text>
         <Btn label="Run ›" onPress={() => void openOriginal()} />
@@ -162,8 +168,8 @@ export default function Home() {
             {alive ? streak.days : 0} day{(alive ? streak.days : 0) === 1 ? '' : 's'}
           </Text>
           <Text style={st.dim}>
-            Add the ChartRunner widget to your home screen and tap Run once a day. Each day in a row adds +10 % to your
-            practice score, up to +50 %.
+            Add a ChartRunner widget (Pulse, Streak or the 1 × 1 Runner) to your home screen and tap Run once a day.
+            Each day in a row adds +10 % to your practice score, up to +50 %.
             {alive && streak.days > 0 ? ` Current bonus ×${streakBonus(streak.days).toFixed(1)}.` : ''}
             {` Best: ${streak.best}.`}
           </Text>
@@ -171,7 +177,10 @@ export default function Home() {
         </View>
 
         <View style={st.card}>
-          <Text style={st.h}>Seeker Genesis skin</Text>
+          <View style={st.brandRow}>
+            <RunnerBadge cell={2.5} color={C.genesis2} ring={C.genesis} />
+            <Text style={st.h}>Seeker Genesis skin</Text>
+          </View>
           <Text style={st.dim}>
             Holders of a Seeker Genesis Token unlock the Genesis runner. You sign one message to prove the wallet is
             yours. It moves no funds and sends no transaction.
@@ -236,6 +245,7 @@ function Row({ label, value, onChange }: { label: string; value: boolean; onChan
 const st = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.ground },
   content: { padding: 16, gap: 14 },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   brand: { color: C.signal, fontFamily: F.monoSemi, fontSize: 13, letterSpacing: track(13) * 3 },
   title: { color: C.type, fontFamily: F.sansSemi, fontSize: 28 },
   card: {

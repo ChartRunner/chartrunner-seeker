@@ -6,6 +6,9 @@ import { streakAlive } from '../lib/streak/streak'
 import { store } from '../lib/store'
 import { WIDGET_MARKETS } from '../shared/markets'
 import { PulseWidget, WIDGET_NAME, type PulseWidgetProps } from './PulseWidget'
+import { RUNNER_WIDGET, RunnerWidget } from './RunnerWidget'
+import { STREAK_WIDGET, StreakWidget } from './StreakWidget'
+import { streakView, type StreakView } from './streakView'
 
 /** Widget props from the last stored pulse, optionally after a fresh read. Never invents a price. */
 export async function widgetProps(fetchFresh: boolean): Promise<PulseWidgetProps> {
@@ -30,8 +33,22 @@ export async function widgetProps(fetchFresh: boolean): Promise<PulseWidgetProps
   }
 }
 
-/** Redraw the widget from the app (after the app read fresh prices). */
+export async function streakProps(): Promise<{ v: StreakView }> {
+  return { v: streakView(await store.streak(), new Date()) }
+}
+
+/** The Runner widget wears the Genesis colours while the Genesis skin is unlocked and selected. */
+export async function runnerProps(): Promise<{ genesis: boolean }> {
+  const s = await store.skin()
+  return { genesis: !!s.genesis && s.selected === 'genesis' }
+}
+
+/** Redraw all three widgets from the app (after fresh prices, a counted run or a skin change). */
 export async function refreshWidget(): Promise<void> {
-  const props = await widgetProps(false)
-  await requestWidgetUpdate({ widgetName: WIDGET_NAME, renderWidget: () => createElement(PulseWidget, props) })
+  const [pulse, streak, runner] = await Promise.all([widgetProps(false), streakProps(), runnerProps()])
+  await Promise.all([
+    requestWidgetUpdate({ widgetName: WIDGET_NAME, renderWidget: () => createElement(PulseWidget, pulse) }),
+    requestWidgetUpdate({ widgetName: STREAK_WIDGET, renderWidget: () => createElement(StreakWidget, streak) }),
+    requestWidgetUpdate({ widgetName: RUNNER_WIDGET, renderWidget: () => createElement(RunnerWidget, runner) }),
+  ])
 }

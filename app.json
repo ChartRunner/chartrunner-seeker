@@ -73,6 +73,28 @@
               "targetCellHeight": 2,
               "updatePeriodMillis": 1800000,
               "resizeMode": "horizontal|vertical"
+            },
+            {
+              "name": "Streak",
+              "label": "ChartRunner Streak",
+              "description": "Your daily run streak, today's streak bonus and $CHART. Tap to run.",
+              "minWidth": "250dp",
+              "minHeight": "50dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 1,
+              "updatePeriodMillis": 1800000,
+              "resizeMode": "horizontal"
+            },
+            {
+              "name": "Runner",
+              "label": "ChartRunner Runner",
+              "description": "One tap starts a run.",
+              "minWidth": "40dp",
+              "minHeight": "40dp",
+              "targetCellWidth": 1,
+              "targetCellHeight": 1,
+              "updatePeriodMillis": 0,
+              "resizeMode": "none"
             }
           ]
         }
