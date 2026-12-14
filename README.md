@@ -46,6 +46,11 @@ when the data was read and that it comes from CoinGecko. The API answers only fo
   advice: an SGT can move between wallets, so one mint unlocks the skin for one wallet). The hosted demo API runs
   without a claim store; it then answers `not_recorded`, and the app unlocks the skin on that phone and says the server claim list is not set
   up.
+- **The same SGT in the ChartRunner web app (next release).** ChartRunner's web app (private repository) has a matching
+  "Genesis" runner skin in its Loadout for Genesis holders: `POST /api/skins/genesis` reads the linked wallet's SGTs
+  with the same `@solana-mobile/skr-genesis-token` reader and claims one mint per ChartRunner account. It was merged
+  into ChartRunner's development branch on 14 Dec 2026 and goes live with ChartRunner's next release; app.chartrunner.xyz
+  does not show it yet.
 - **Phone-only features**: motion sensors for steering and jumping (`lib/game/useMotionInput.ts`), the step counter for
   jog mode (`lib/steps/`), an Android home-screen widget (`widgets/`), a local daily reminder (`lib/notify.ts`) and local price alerts
   (`lib/alerts/`): one target per market, stored on the phone, checked against the CoinGecko price whenever the app
