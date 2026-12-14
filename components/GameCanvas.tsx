@@ -53,7 +53,9 @@ export function GameCanvas({ s, width, height, skin }: { s: RunState; width: num
   const rx = sx(s.x)
   const ry = sy(s.y)
   const blink = s.shield > 0 && Math.floor(s.shield / 5) % 2 === 0
-  const color = skin === 'genesis' ? C.genesis : C.signal
+  // Genesis runner as in v2 (packages/game/src/skins.ts GENESIS_SKIN): violet ring, cyan mark and price line.
+  const color = skin === 'genesis' ? C.genesis2 : C.signal
+  const ring = skin === 'genesis' ? C.genesis : color
   const cy = ry - BADGE_R - 1
   const unit = (BADGE_R * 2 * 0.56) / 7
 
@@ -145,7 +147,7 @@ export function GameCanvas({ s, width, height, skin }: { s: RunState; width: num
             path={Skia.PathBuilder.Make()
               .addCircle(rx, cy, BADGE_R * 1.25)
               .build()}
-            color={color}
+            color={ring}
             style="stroke"
             strokeWidth={1}
             opacity={0.25}
@@ -153,7 +155,7 @@ export function GameCanvas({ s, width, height, skin }: { s: RunState; width: num
           <Path path={Skia.PathBuilder.Make().addCircle(rx, cy, BADGE_R).build()} color={C.ink} />
           <Path
             path={Skia.PathBuilder.Make().addCircle(rx, cy, BADGE_R).build()}
-            color={color}
+            color={ring}
             style="stroke"
             strokeWidth={1.5}
           />

@@ -1,9 +1,10 @@
 'use no memo'
 import { FlexWidget, SvgWidget, TextWidget } from 'react-native-android-widget'
 import { sparkPath } from '../components/Sparkline'
-import { C } from '../constants/theme'
+import { C, F } from '../constants/theme'
 import { fmtAsOf, fmtPct, fmtPrice } from '../lib/format'
 import type { PulseItem } from '../shared/types'
+import { badgeSvg } from './badge'
 
 export const WIDGET_NAME = 'Pulse'
 
@@ -51,7 +52,11 @@ export function PulseWidget({ items, readAt, streakDays, error }: PulseWidgetPro
       }}
     >
       <FlexWidget style={{ flexDirection: 'row', width: 'match_parent', alignItems: 'center' }}>
-        <TextWidget text="CHARTRUNNER × SEEKER" style={{ fontSize: 11, color: C.signal, letterSpacing: 0.1 }} />
+        <SvgWidget svg={badgeSvg(C.signal, 2)} style={{ width: 18, height: 10, marginRight: 6 }} />
+        <TextWidget
+          text="CHARTRUNNER"
+          style={{ fontSize: 11, color: C.signal, letterSpacing: 0.1, fontFamily: F.monoMedium }}
+        />
         <FlexWidget style={{ flex: 1 }} />
         <TextWidget text={streakDays > 0 ? `🔥 ${streakDays}` : ''} style={{ fontSize: 12, color: C.coin }} />
       </FlexWidget>
