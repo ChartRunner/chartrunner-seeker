@@ -11,6 +11,7 @@ import { C, F, RADIUS, track } from '../constants/theme'
 import { api } from '../lib/api/client'
 import { fmtAsOf, fmtPct, fmtPrice } from '../lib/format'
 import { claimGenesis } from '../lib/genesis'
+import { openOriginal } from '../lib/original'
 import { disableDailyReminder, enableDailyReminder } from '../lib/notify'
 import { EMPTY_STREAK, streakAlive, streakBonus, type Streak } from '../lib/streak/streak'
 import { store, type SkinState } from '../lib/store'
@@ -104,7 +105,11 @@ export default function Home() {
       >
         <Text style={st.brand}>CHARTRUNNER</Text>
         <Text style={st.title}>Run the real market.</Text>
-        <Text style={st.dim}>Tilt your Seeker to run live CoinGecko candles. Practice only, no money involved.</Text>
+        <Text style={st.dim}>Charts, practice trades, cups and rooms in the full ChartRunner app.</Text>
+        <Btn label="Run ›" onPress={() => void openOriginal()} />
+
+        <Text style={st.h}>Offline practice</Text>
+        <Text style={st.dim}>Tilt your Seeker to jump live CoinGecko candles. Practice only, no money involved.</Text>
 
         <View style={st.card}>
           <Text style={st.h}>Markets</Text>
@@ -128,7 +133,7 @@ export default function Home() {
                     {fmtPct(p?.change24h)} 24h
                   </Text>
                 </View>
-                <Text style={st.run}>RUN ›</Text>
+                <Text style={st.run}>PRACTICE ›</Text>
               </Pressable>
             )
           })}
@@ -142,7 +147,7 @@ export default function Home() {
           </Text>
           <Text style={st.dim}>
             Add the ChartRunner widget to your home screen and tap Run once a day. Each day in a row adds +10 % to your
-            score, up to +50 %.
+            practice score, up to +50 %.
             {alive && streak.days > 0 ? ` Current bonus ×${streakBonus(streak.days).toFixed(1)}.` : ''}
             {` Best: ${streak.best}.`}
           </Text>

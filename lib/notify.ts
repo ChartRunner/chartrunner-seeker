@@ -19,7 +19,7 @@ export async function enableDailyReminder(): Promise<boolean> {
     content: {
       title: 'Your daily chart run is waiting',
       body: 'Tap Run on the widget to keep your streak.',
-      data: { url: 'chartrunner-seeker://run?id=solana&src=reminder' },
+      data: { url: 'chartrunner-seeker://open?src=reminder' },
     },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.DAILY, hour: 18, minute: 0, channelId: 'reminders' },
   })

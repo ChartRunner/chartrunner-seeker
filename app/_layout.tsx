@@ -7,11 +7,11 @@ import { AppProviders } from '@/components/app-providers'
 import { C } from '@/constants/theme'
 
 export default function RootLayout() {
-  // A tap on the daily reminder opens the run it points to.
+  // A tap on the daily reminder opens the screen it points to (RUN into the original ChartRunner).
   useEffect(() => {
     const sub = Notifications.addNotificationResponseReceivedListener((r) => {
       const url = r.notification.request.content.data?.url
-      if (typeof url === 'string' && url.startsWith('chartrunner-seeker://run'))
+      if (typeof url === 'string' && url.startsWith('chartrunner-seeker://'))
         router.push(url.replace('chartrunner-seeker://', '/'))
     })
     return () => sub.remove()
@@ -21,6 +21,7 @@ export default function RootLayout() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.ground } }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="run" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="open" />
       </Stack>
       <StatusBar style="light" />
     </AppProviders>

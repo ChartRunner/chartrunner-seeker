@@ -25,7 +25,7 @@ function Row({ item }: { item: PulseItem }) {
   return (
     <FlexWidget
       clickAction="OPEN_URI"
-      clickActionData={{ uri: `chartrunner-seeker://run?id=${item.id}&src=widget` }}
+      clickActionData={{ uri: 'chartrunner-seeker://open?src=widget' }}
       style={{ flexDirection: 'row', alignItems: 'center', width: 'match_parent', paddingVertical: 2 }}
     >
       <TextWidget text={item.symbol} style={{ fontSize: 15, fontWeight: 'bold', color: C.type, width: 48 }} />
@@ -71,7 +71,7 @@ export function PulseWidget({ items, readAt, streakDays, error }: PulseWidgetPro
         <FlexWidget style={{ flex: 1 }} />
         <FlexWidget
           clickAction="OPEN_URI"
-          clickActionData={{ uri: 'chartrunner-seeker://run?id=solana&src=widget' }}
+          clickActionData={{ uri: 'chartrunner-seeker://open?src=widget' }}
           // Fixed height with centred text: with vertical padding the label was cut at the bottom ("RIIN", emulator 09.12.).
           style={{
             backgroundColor: C.signal,

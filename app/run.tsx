@@ -12,7 +12,7 @@ import { fmtAsOf, fmtPct } from '../lib/format'
 import { CANDLE_W, DT, LIVES, createRun, result, step, type RunResult, type RunState } from '../lib/game/sim'
 import { useMotionInput } from '../lib/game/useMotionInput'
 import { usePedometer } from '../lib/steps/usePedometer'
-import { recordWidgetRun, streakBonus } from '../lib/streak/streak'
+import { recordWidgetRun, streakAlive, streakBonus } from '../lib/streak/streak'
 import { store, type SkinId } from '../lib/store'
 import { marketById } from '../shared/markets'
 
@@ -48,6 +48,9 @@ export default function RunScreen() {
         await store.setStreak(next)
         setBonus(streakBonus(next.days))
       })
+    } else {
+      // Widget taps now open the original ChartRunner and count the streak there; practice runs keep the bonus.
+      store.streak().then((s) => setBonus(streakAlive(s, new Date()) ? streakBonus(s.days) : 1))
     }
   }, [market.id, src])
 

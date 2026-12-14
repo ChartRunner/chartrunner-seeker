@@ -2,7 +2,9 @@
 
 Run the real market. ChartRunner Seeker turns live CoinGecko candles into a running track on your Solana Seeker: tilt the
 phone to sprint or brake, flick it up to jump over steep red drops, and grab coins on strong green candles. A home-screen
-widget shows SOL and SKR with a mini chart and a **Run** button; running from the widget every day builds a streak.
+widget shows SOL and SKR with a mini chart and a **Run** button. **Run**, in the widget and on the home screen, opens the
+full ChartRunner app (app.chartrunner.xyz); tapping it every day builds a streak that boosts the score of the offline
+candle practice.
 Holders of a **Seeker Genesis Token** unlock the Genesis runner.
 
 Practice only: the app never sends a transaction. The wallet signs one message to prove ownership for the Genesis skin.
