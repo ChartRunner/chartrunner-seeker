@@ -16,6 +16,9 @@ import { disableDailyReminder, enableDailyReminder } from '../lib/notify'
 import { EMPTY_STREAK, streakAlive, streakBonus, type Streak } from '../lib/streak/streak'
 import { store, type SkinState } from '../lib/store'
 import { refreshWidget } from '../widgets/update'
+import { PriceAlerts } from '../components/PriceAlerts'
+import type { PriceAlert } from '../lib/alerts/alerts'
+import { runAlerts } from '../lib/alerts/run'
 import { MARKETS } from '../shared/markets'
 
 export default function Home() {
@@ -24,6 +27,11 @@ export default function Home() {
     queryFn: async () => {
       const p = await api.pulse()
       await store.setPulse(p)
+      runAlerts(p)
+        .then(async (hits) => {
+          if (hits.length) setAlerts(await store.alerts())
+        })
+        .catch(() => undefined)
       refreshWidget().catch(() => undefined)
       return p
     },
@@ -35,6 +43,7 @@ export default function Home() {
   const [best, setBest] = useState<Record<string, number>>({})
   const [jog, setJog] = useState(false)
   const [remind, setRemind] = useState(false)
+  const [alerts, setAlerts] = useState<PriceAlert[]>([])
   const [genesisMsg, setGenesisMsg] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -45,6 +54,7 @@ export default function Home() {
       store.best().then(setBest)
       store.jog().then(setJog)
       store.remind().then(setRemind)
+      store.alerts().then(setAlerts)
     }, []),
   )
 
@@ -126,19 +136,25 @@ export default function Home() {
                   <Text style={st.sym}>{m.symbol}</Text>
                   <Text style={st.small}>{best[m.id] ? `best ${best[m.id]}` : m.name}</Text>
                 </View>
-                <Sparkline values={p?.spark ?? []} width={90} height={28} />
-                <View style={{ alignItems: 'flex-end', flex: 1 }}>
-                  <Text style={st.price}>{fmtPrice(p?.price)}</Text>
+                <Sparkline values={p?.spark ?? []} width={64} height={28} />
+                <View style={{ alignItems: 'flex-end', flex: 1, minWidth: 0 }}>
+                  <Text style={st.price} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>
+                    {fmtPrice(p?.price)}
+                  </Text>
                   <Text style={[st.small, { color: (p?.change24h ?? 0) >= 0 ? C.up : C.down }]}>
                     {fmtPct(p?.change24h)} 24h
                   </Text>
                 </View>
-                <Text style={st.run}>PRACTICE ›</Text>
+                <Text style={st.run} numberOfLines={1}>
+                  PRACTICE ›
+                </Text>
               </Pressable>
             )
           })}
           <Attribution style={st.small} suffix={pulse.data ? ` · as of ${fmtAsOf(pulse.data.readAt)}` : ''} />
         </View>
+
+        <PriceAlerts alerts={alerts} onChange={setAlerts} prices={byId} />
 
         <View style={st.card}>
           <Text style={st.h}>Widget streak</Text>

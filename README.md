@@ -5,7 +5,8 @@ phone to sprint or brake, flick it up to jump over steep red drops, and grab coi
 widget shows SOL and SKR with a mini chart and a **Run** button. **Run**, in the widget and on the home screen, opens the
 full ChartRunner app (app.chartrunner.xyz); tapping it every day builds a streak that boosts the score of the offline
 candle practice.
-Holders of a **Seeker Genesis Token** unlock the Genesis runner.
+Price alerts notify you when SOL, SKR, JUP or BONK reach a target price. Holders of a **Seeker Genesis Token** unlock the
+Genesis runner.
 
 Practice only: the app never sends a transaction. The wallet signs one message to prove ownership for the Genesis skin.
 
@@ -28,7 +29,7 @@ All CoinGecko calls go through our small API (`api/`, deployed on Vercel), so no
 | Feature                    | Endpoint                                                                          | Where                               |
 | -------------------------- | --------------------------------------------------------------------------------- | ----------------------------------- |
 | Run track                  | `/coins/{id}/ohlc?vs_currency=usd&days=1` (30-minute candles, 48)                 | `api/candles.ts`, `lib/game/sim.ts` |
-| Prices, 24 h change, chart | `/coins/markets?vs_currency=usd&ids=…&sparkline=true&price_change_percentage=24h` | `api/pulse.ts`, home screen, widget |
+| Prices, 24 h change, chart | `/coins/markets?vs_currency=usd&ids=…&sparkline=true&price_change_percentage=24h` | `api/pulse.ts`, home screen, widget, price alerts |
 | Result card                | the real move of the market over the candles you ran, from the same OHLC data     | `lib/game/sim.ts` (`result`)        |
 
 The candles are the level: closes form the ground, red candles that drop at least 2.2× the median candle move become holes
@@ -46,7 +47,10 @@ when the data was read and that it comes from CoinGecko. The API answers only fo
   without a claim store; it then answers `not_recorded`, and the app unlocks the skin on that phone and says the server claim list is not set
   up.
 - **Phone-only features**: motion sensors for steering and jumping (`lib/game/useMotionInput.ts`), the step counter for
-  jog mode (`lib/steps/`), an Android home-screen widget (`widgets/`) and a local daily reminder (`lib/notify.ts`).
+  jog mode (`lib/steps/`), an Android home-screen widget (`widgets/`), a local daily reminder (`lib/notify.ts`) and local price alerts
+  (`lib/alerts/`): one target per market, stored on the phone, checked against the CoinGecko price whenever the app
+  (every 60 s while open) or the widget (about every 30 min) reads it, then fired once as a notification. No server, no
+  push token.
 
 ## Run it
 

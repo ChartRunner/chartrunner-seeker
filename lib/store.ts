@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { EMPTY_STREAK, type Streak } from './streak/streak'
 import type { PulseResponse } from '../shared/types'
+import type { PriceAlert } from './alerts/alerts'
 
 /** Local, per-device state. Nothing here is money or a balance. */
 const K = {
@@ -10,6 +11,7 @@ const K = {
   pulse: 'cr.pulse.v1',
   jog: 'cr.jog.v1',
   remind: 'cr.remind.v1',
+  alerts: 'cr.alerts.v1',
 }
 
 async function read<T>(key: string, fallback: T): Promise<T> {
@@ -43,4 +45,7 @@ export const store = {
   setJog: (on: boolean) => write(K.jog, on),
   remind: () => read<boolean>(K.remind, false),
   setRemind: (on: boolean) => write(K.remind, on),
+  /** Price alerts waiting to fire (lib/alerts). */
+  alerts: () => read<PriceAlert[]>(K.alerts, []),
+  setAlerts: (a: PriceAlert[]) => write(K.alerts, a),
 }

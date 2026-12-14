@@ -1,5 +1,6 @@
 import { createElement } from 'react'
 import { requestWidgetUpdate } from 'react-native-android-widget'
+import { runAlerts } from '../lib/alerts/run'
 import { api } from '../lib/api/client'
 import { streakAlive } from '../lib/streak/streak'
 import { store } from '../lib/store'
@@ -11,7 +12,9 @@ export async function widgetProps(fetchFresh: boolean): Promise<PulseWidgetProps
   let error: string | null = null
   if (fetchFresh) {
     try {
-      await store.setPulse(await api.pulse())
+      const fresh = await api.pulse()
+      await store.setPulse(fresh)
+      await runAlerts(fresh).catch(() => undefined)
     } catch (e) {
       error = (e as Error).message
     }
