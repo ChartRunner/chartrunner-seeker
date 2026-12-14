@@ -45,7 +45,7 @@ export function PulseWidget({ items, readAt, streakDays, error }: PulseWidgetPro
         height: 'match_parent',
         width: 'match_parent',
         backgroundColor: C.ground,
-        borderRadius: 18,
+        borderRadius: 0,
         padding: 12,
         flexDirection: 'column',
       }}
@@ -75,7 +75,7 @@ export function PulseWidget({ items, readAt, streakDays, error }: PulseWidgetPro
           // Fixed height with centred text: with vertical padding the label was cut at the bottom ("RIIN", emulator 09.12.).
           style={{
             backgroundColor: C.signal,
-            borderRadius: 10,
+            borderRadius: 0,
             paddingHorizontal: 14,
             height: 30,
             justifyContent: 'center',
