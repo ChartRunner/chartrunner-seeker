@@ -47,11 +47,10 @@ when the data was read and that it comes from CoinGecko. The API answers only fo
   advice: an SGT can move between wallets, so one mint unlocks the skin for one wallet). The hosted demo API runs
   without a claim store; it then answers `not_recorded`, and the app unlocks the skin on that phone and says the server claim list is not set
   up.
-- **The same SGT in the ChartRunner web app (next release).** ChartRunner's web app (private repository) has a matching
+- **The same SGT in the ChartRunner web app.** ChartRunner's web app (private repository) has a matching
   "Genesis" runner skin in its Loadout for Genesis holders: `POST /api/skins/genesis` reads the linked wallet's SGTs
-  with the same `@solana-mobile/skr-genesis-token` reader and claims one mint per ChartRunner account. It was merged
-  into ChartRunner's development branch on 14 Dec 2026 and goes live with ChartRunner's next release; app.chartrunner.xyz
-  does not show it yet.
+  with the same `@solana-mobile/skr-genesis-token` reader and claims one mint per ChartRunner account. It is live on
+  app.chartrunner.xyz since ChartRunner's release of 14 Dec 2026.
 - **Phone-only features**: motion sensors for steering and jumping (`lib/game/useMotionInput.ts`), the step counter for
   jog mode (`lib/steps/`), Android home-screen widgets (`widgets/`: Pulse; from v1.0.3 also Streak and the 1 × 1 Runner, as in the Store app's widgets. The Streak widget's $CHART column always shows a dash and "Sign in to bank $CHART": $CHART lives in the ChartRunner account, which this app never sees, so it never shows a number. The Runner widget turns Genesis violet while the Genesis skin is selected), a local daily reminder (`lib/notify.ts`) and, from v1.0.3, local price alerts
   (`lib/alerts/`): one target per market, stored on the phone, checked against the CoinGecko price whenever the app
@@ -99,6 +98,12 @@ Taken on 9 Dec 2026 on an Android emulator, from the CI build of commit e36b99b,
 
 Every screen with market data names CoinGecko as the source ("Data provided by CoinGecko", linked to the CoinGecko API
 page) and the time the data was read.
+
+The same Genesis skin in ChartRunner's web app: Profile → Loadout on app.chartrunner.xyz, production build
+`V0.1.0+b857f17b` (shown in the footer), taken on 14 Dec 2026 at about 22:25 UTC as a guest. Without a linked wallet
+that holds a Seeker Genesis Token the "Genesis holders" tile stays locked.
+
+![ChartRunner web app, Loadout: the Genesis runner tile for Genesis holders](docs/inside-chartrunner/genesis-loadout.jpg)
 
 ## Not included
 
