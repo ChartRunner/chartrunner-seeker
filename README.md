@@ -90,11 +90,13 @@ gh variable set API_BASE -R ChartRunner/chartrunner-seeker --body https://<api-h
 
 ## Screenshots
 
-Taken on 9 Dec 2026 on an Android emulator, from the CI build of commit e36b99b, with live CoinGecko data at that time.
+Home and widgets: taken on 15 Dec 2026 on an Android emulator (Pixel 9) from the release APK v1.0.3. Run, result and Genesis check: taken with the release APK v1.0.2. All show live CoinGecko data at the time they were taken.
 
 | Home                                   | Run                                 | Result                                    | Genesis check                               |
 | -------------------------------------- | ----------------------------------- | ----------------------------------------- | ------------------------------------------- |
 | ![Home](store/screenshots/1-start.png) | ![Run](store/screenshots/2-run.png) | ![Result](store/screenshots/3-result.png) | ![Genesis](store/screenshots/4-genesis.png) |
+
+![Widgets: Pulse, Streak and Runner](store/screenshots/5-widget.png)
 
 Every screen with market data names CoinGecko as the source ("Data provided by CoinGecko", linked to the CoinGecko API
 page) and the time the data was read.
