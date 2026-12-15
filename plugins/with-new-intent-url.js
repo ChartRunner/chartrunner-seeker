@@ -2,7 +2,8 @@
 // arrives through onNewIntent while React Native is still starting, and React Native drops it. MainActivity now
 // keeps that intent as its own, so Linking.getInitialURL() in app/_layout.tsx returns the widget link.
 // Reopening the app from Recents replays the last intent (Seeker test 15.12.: Chrome opened again without a tap), so
-// an intent launched from history drops its link.
+// an intent launched from history, or one the system replays while restoring a killed activity (saved state present),
+// drops its link. A new widget tap still arrives through onNewIntent after that.
 const { withMainActivity } = require('expo/config-plugins')
 
 const MARK = '// chartrunner: new intent as initial URL'
@@ -31,7 +32,7 @@ ${anchor}`,
     if (!src.includes(create)) throw new Error('with-new-intent-url: super.onCreate(null) not found in MainActivity')
     src = src.replace(
       create,
-      `    if ((intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) intent.data = null
+      `    if (savedInstanceState != null || (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) intent.data = null
 ${create}`,
     )
     cfg.modResults.contents = src
