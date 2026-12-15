@@ -14,7 +14,7 @@ Practice only: the app never sends a transaction. The wallet signs one message t
 Built for the Superteam × CoinGecko **Long Tail** hackathon, track _Seeker Mobile Apps with CoinGecko Data_.
 
 - APK: [download the latest release](https://github.com/ChartRunner/chartrunner-seeker/releases/latest/download/chartrunner-seeker.apk) (signed release build, `arm64-v8a`; all versions under [Releases](../../releases))
-- Demo video: `[link]`
+- Demo video: https://www.youtube.com/watch?v=P5IVj0hUx6s
 
 ## What was built from 1 December 2026
 
