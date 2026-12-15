@@ -39,9 +39,9 @@ Stand 09.12.2026. Englische Texte gehen so in das Publisher-Portal; Platzhalter 
 
 - `icon-512.png`: 512×512 PNG ohne Transparenz, identisch mit dem neuen App-Icon (`assets/images/icon.png`).
 - `banner-1200x600.png`: Banner 1200×600.
-- `screenshots/1-start.png` bis `5-widget.png`: echte Aufnahmen vom Release-APK v1.0.1 (Emulator, Fake Wallet;
-  Widget auf leerem Homescreen), 1080×1920, PNG ohne Transparenz. Zeigen noch den alten Look; nach v1.0.2 neu
-  aufnehmen.
+- `screenshots/`: echte Emulator-Aufnahmen im v2-Look. 1-start und 5-widget (Pulse, Streak, Runner) vom Release-APK
+  v1.0.3 (15.12., 1080×2424), 2-run bis 4-genesis vom Release-APK v1.0.2 (1080×1920). Für eine Store-Einreichung
+  1-start und 5-widget auf 9:16 zuschneiden.
 - Der Store verlangt 4 bis 8 Bilder; 1–4 reichen notfalls allein.
 
 ## Datenschutz- und AGB-URL
