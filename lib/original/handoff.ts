@@ -23,26 +23,34 @@ function whenActive(timeoutMs = 3000): Promise<void> {
   })
 }
 
-let inflight: { at: number; p: Promise<void> } | null = null
+let inflight: { p: Promise<void>; doneAt: number | null } | null = null
+
+/** A hand-off still running, or finished less than this long ago, absorbs further calls (slow phones: 2 s apart). */
+const QUIET_MS = 5000
 
 /**
  * RUN from the widget, the reminder or an alert: count the widget streak, then hand over to the original ChartRunner.
- * Both the root layout's link listener (app already running) and the /open screen (cold start) call this; a second
- * call within 3 s joins the first instead of opening the browser twice.
+ * Both the root layout's link listener (app already running) and the /open screen (cold start) call this; a call
+ * while one is running, or within 5 s after it finished, joins it instead of opening the browser twice.
  */
 export function handOff(src: string | undefined, now = Date.now()): Promise<void> {
-  if (inflight && now - inflight.at < 3000) return inflight.p
-  const p = (async () => {
-    if (src === 'widget') {
-      await store.setStreak(recordWidgetRun(await store.streak(), new Date(now)))
-      // Lazy import: the widget module pulls in react-native-android-widget, which the tests do not need.
-      import('../../widgets/update').then((m) => m.refreshWidget()).catch(() => undefined)
+  if (inflight && (inflight.doneAt === null || now - inflight.doneAt < QUIET_MS)) return inflight.p
+  const entry: { p: Promise<void>; doneAt: number | null } = { p: Promise.resolve(), doneAt: null }
+  entry.p = (async () => {
+    try {
+      if (src === 'widget') {
+        await store.setStreak(recordWidgetRun(await store.streak(), new Date(now)))
+        // Lazy import: the widget module pulls in react-native-android-widget, which the tests do not need.
+        import('../../widgets/update').then((m) => m.refreshWidget()).catch(() => undefined)
+      }
+      await whenActive()
+      await openOriginal()
+    } finally {
+      entry.doneAt = Date.now()
     }
-    await whenActive()
-    await openOriginal()
   })()
-  inflight = { at: now, p }
-  return p
+  inflight = entry
+  return entry.p
 }
 
 /** `chartrunner-seeker://open?src=widget` → `widget`; null for any other link. */
