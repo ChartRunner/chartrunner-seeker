@@ -25,6 +25,14 @@ export default function RootLayout() {
       const src = openLinkSrc(url)
       if (src !== null) handOff(src).catch(() => undefined)
     })
+    // Cold start: the link that launched the app. The router did not always reach /open with it (Seeker test 15.12.:
+    // a widget RUN on a stopped app showed only the home screen), so hand over here too; /open joins the same call.
+    Linking.getInitialURL()
+      .then((url) => {
+        const src = url ? openLinkSrc(url) : null
+        if (src !== null) return handOff(src)
+      })
+      .catch(() => undefined)
     return () => sub.remove()
   }, [])
   return (
